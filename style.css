@@ -1,0 +1,356 @@
+:root {
+  --primaria: #1e3a5f;
+  --secundaria: #2b5876;
+  --fundo: #f0f2f5;
+  --branco: #ffffff;
+  --texto: #1f2937;
+  --cinza: #6b7280;
+  --verde: #10b981;
+  --amarelo: #f59e0b;
+  --vermelho: #ef4444;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  background-color: #d1d5db;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* Simula a tela do aplicativo no navegador */
+.app-container {
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--fundo);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-shadow: 0 0 25px rgba(0,0,0,0.15);
+  position: relative;
+}
+
+.app-header {
+  background: linear-gradient(135deg, var(--primaria), var(--secundaria));
+  color: var(--branco);
+  padding: 16px;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.header-top h1 {
+  font-size: 1.2rem;
+}
+
+.badge-instrumento {
+  background: rgba(255,255,255,0.2);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.aluno-bar {
+  display: flex;
+  gap: 8px;
+}
+
+.aluno-bar select {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.btn-add-aluno {
+  background: var(--verde);
+  color: white;
+  border: none;
+  width: 38px;
+  border-radius: 8px;
+  font-size: 1.3rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.app-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  padding-bottom: 80px;
+}
+
+.tab-section {
+  display: none;
+}
+
+.tab-section.active {
+  display: block;
+}
+
+.card {
+  background: var(--branco);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.label-titulo {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primaria);
+  margin-bottom: 6px;
+}
+
+.input-full {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.95rem;
+}
+
+/* Filtros */
+.filtros-status {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.filtro-btn {
+  padding: 6px 10px;
+  border: 1px solid #d1d5db;
+  background: #f9fafb;
+  border-radius: 16px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filtro-btn.active {
+  background: var(--primaria);
+  color: white;
+  border-color: var(--primaria);
+}
+
+/* Cartões de Lições */
+.licao-card {
+  background: var(--branco);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-left: 5px solid #9ca3af;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.licao-card:active {
+  transform: scale(0.98);
+}
+
+.licao-card.status-Aprovado { border-left-color: var(--verde); }
+.licao-card.status-Repassar { border-left-color: var(--amarelo); }
+.licao-card.status-Reprovado { border-left-color: var(--vermelho); }
+
+.licao-info h4 {
+  font-size: 0.98rem;
+  color: var(--texto);
+}
+
+.licao-info p {
+  font-size: 0.8rem;
+  color: var(--cinza);
+  margin-top: 2px;
+}
+
+.licao-obs-preview {
+  font-size: 0.78rem;
+  color: var(--primaria);
+  font-style: italic;
+  margin-top: 4px;
+}
+
+.status-pill {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #f3f4f6;
+}
+
+/* Dashboard e Gráficos */
+.chart-box {
+  position: relative;
+  height: 260px;
+  margin-top: 10px;
+}
+
+.diagnostico-card h3 {
+  font-size: 1rem;
+  color: var(--primaria);
+  margin-bottom: 8px;
+}
+
+.diag-item {
+  font-size: 0.88rem;
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+/* Relatórios */
+.export-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.btn-export {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.btn-pdf { background-color: #dc2626; }
+.btn-excel { background-color: #059669; }
+
+/* Navegação Inferior */
+.bottom-nav {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background: var(--branco);
+  display: flex;
+  border-top: 1px solid #e5e7eb;
+  padding: 8px 0;
+}
+
+.nav-item {
+  flex: 1;
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--cinza);
+  cursor: pointer;
+}
+
+.nav-item span { font-size: 1.3rem; }
+.nav-item small { font-size: 0.75rem; font-weight: 600; margin-top: 2px; }
+.nav-item.active { color: var(--primaria); }
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  justify-content: center;
+  align-items: flex-end;
+  z-index: 100;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal-box {
+  background: var(--branco);
+  width: 100%;
+  max-width: 480px;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  padding: 20px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-fechar {
+  background: #f3f4f6;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.modal-sub {
+  font-size: 0.85rem;
+  color: var(--cinza);
+  margin-bottom: 14px;
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.checklist-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #f9fafb;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.check-item {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500 !important;
+  margin: 0 !important;
+  cursor: pointer;
+}
+
+.btn-salvar {
+  width: 100%;
+  padding: 12px;
+  background: var(--primaria);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 6px;
+}
