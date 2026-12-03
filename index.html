@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão Musical CCB — Violino & MSA</title>
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Bibliotecas gratuitas para Gráficos, PDF e Excel -->
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Cabeçalho do App -->
+    <header class="app-header">
+      <div class="header-top">
+        <h1>🎻 Gestão Musical CCB</h1>
+        <span class="badge-instrumento">Violino</span>
+      </div>
+      
+      <!-- Seletor de Aluno -->
+      <div class="aluno-bar">
+        <select id="select-aluno" onchange="trocarAluno()">
+          <option value="aluno_1">João Gabriel (Iniciante - 1ª Posição)</option>
+          <option value="aluno_2">Maria Clara (Reunião de Jovens)</option>
+          <option value="aluno_3">Pedro Henrique (Cultos Oficiais)</option>
+        </select>
+        <button class="btn-add-aluno" onclick="adicionarNovoAluno()" title="Novo Aluno">+</button>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal (Abas) -->
+    <main class="app-content">
+      
+      <!-- ABA 1: AVALIAÇÃO E LIÇÕES -->
+      <section id="tab-licoes" class="tab-section active">
+        <!-- Escolha do Método -->
+        <div class="card">
+          <label class="label-titulo">1. Selecione o Método / Hinário:</label>
+          <select id="select-metodo" class="input-full" onchange="renderizarLicoes()">
+            <option value="MSA">MSA — Método Simplificado (Teoria e Solfejo)</option>
+            <option value="VIOLINO_CCB">Método para Violino CCB (Schmoll)</option>
+            <option value="LAOUREUX">N. Laoureux — Escola Prática do Violino (Vol. 1)</option>
+            <option value="HINARIO_5">Hinário nº 5 (480 Hinos)</option>
+          </select>
+
+          <!-- Filtros Rápidos por Status -->
+          <label class="label-titulo" style="margin-top: 12px;">2. Filtrar por Situação:</label>
+          <div class="filtros-status">
+            <button class="filtro-btn active" data-status="Todos" onclick="filtrarStatus('Todos', this)">Todos</button>
+            <button class="filtro-btn" data-status="Aprovado" onclick="filtrarStatus('Aprovado', this)">🟢 Aprovado</button>
+            <button class="filtro-btn" data-status="Repassar" onclick="filtrarStatus('Repassar', this)">🟡 Repassar</button>
+            <button class="filtro-btn" data-status="Reprovado" onclick="filtrarStatus('Reprovado', this)">🔴 Reprovado</button>
+            <button class="filtro-btn" data-status="Pendente" onclick="filtrarStatus('Pendente', this)">⚪ Pendente</button>
+          </div>
+        </div>
+
+        <!-- Lista de Lições Pré-Cadastradas -->
+        <div id="lista-licoes" class="lista-cards"></div>
+      </section>
+
+      <!-- ABA 2: DASHBOARD DE DESEMPENHO (GRÁFICOS) -->
+      <section id="tab-dashboard" class="tab-section">
+        <div class="card">
+          <h2>📊 Perfil Técnico do Violinista</h2>
+          <p class="subtitulo">Análise baseada nas avaliações registradas</p>
+          <div class="chart-box">
+            <canvas id="graficoRadar"></canvas>
+          </div>
+        </div>
+
+        <!-- Diagnóstico Pedagógico Automático -->
+        <div class="card diagnostico-card">
+          <h3>🎯 Diagnóstico Técnico (Violino)</h3>
+          <div id="texto-diagnostico">
+            <p>Avalie algumas lições na aba <strong>Estudos</strong> para gerar o diagnóstico técnico automático do aluno.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: RELATÓRIOS (PDF E EXCEL) -->
+      <section id="tab-relatorios" class="tab-section">
+        <div class="card">
+          <h2>📄 Exportar Histórico do Aluno</h2>
+          <p class="subtitulo">Gera documento oficial com data, página, lição, critérios técnicos e observações.</p>
+          
+          <div class="export-buttons">
+            <button class="btn-export btn-pdf" onclick="exportarPDF()">
+              📕 Baixar Boletim em PDF
+            </button>
+            <button class="btn-export btn-excel" onclick="exportarExcel()">
+              📗 Baixar Planilha em Excel (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Prévia do Histórico Registrado</h3>
+          <div id="previa-historico" class="previa-lista"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Navegação Inferior (Estilo App Nativo) -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="mudarAba('tab-licoes', this)">
+        <span>🎼</span>
+        <small>Estudos</small>
+      </button>
+      <button class="nav-item" onclick="mudarAba('tab-dashboard', this)">
+        <span>📈</span>
+        <small>Desempenho</small>
+      </button>
+      <button class="nav-item" onclick="mudarAba('tab-relatorios', this)">
+        <span>📑</span>
+        <small>Relatórios</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL DE AVALIAÇÃO DA LIÇÃO -->
+  <div id="modal-avaliacao" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-titulo">Lição 1 — Pág. 10</h3>
+        <button class="btn-fechar" onclick="fecharModal()">✕</button>
+      </div>
+      <p id="modal-subtitulo" class="modal-sub">Fase 1 • Leitura Rítmica</p>
+
+      <div class="form-group">
+        <label>Data da Aula:</label>
+        <input type="date" id="aval-data" class="input-full">
+      </div>
+
+      <div class="form-group">
+        <label>Checklist Técnico (Marque os pontos executados com precisão):</label>
+        <div class="checklist-grid">
+          <label class="check-item"><input type="checkbox" id="chk-postura"> Postura e Empunhadura</label>
+          <label class="check-item"><input type="checkbox" id="chk-afinacao"> Afinação (1ª/3ª Posição)</label>
+          <label class="check-item"><input type="checkbox" id="chk-arcada"> Arcada e Ponto de Contato</label>
+          <label class="check-item"><input type="checkbox" id="chk-dedilhado"> Dedilhado e Articulação</label>
+          <label class="check-item"><input type="checkbox" id="chk-divisao"> Divisão Rítmica / Solfejo</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Resultado da Lição:</label>
+        <select id="aval-status" class="input-full">
+          <option value="Pendente">⚪ Pendente</option>
+          <option value="Aprovado">🟢 Aprovado</option>
+          <option value="Repassar">🟡 Repassar na próxima aula</option>
+          <option value="Reprovado">🔴 Reprovado (Refazer)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Observações do Instrutor:</label>
+        <textarea id="aval-obs" rows="3" class="input-full" placeholder="Ex: Manter o 4º dedo preparado na corda Lá; distribuir melhor o arco no talão..."></textarea>
+      </div>
+
+      <button class="btn-salvar" onclick="salvarAvaliacao()">💾 Salvar Avaliação</button>
+    </div>
+  </div>
+
+  <!-- Scripts separados -->
+  <script src="catalogo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
