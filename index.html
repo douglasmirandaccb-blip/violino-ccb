@@ -4,14 +4,81 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Gestão Musical CCB — Violino & MSA</title>
-  <link rel="stylesheet" href="style.css">
   <script src="https://jsdelivr.net"></script>
   <script src="https://cloudflare.com"></script>
   <script src="https://cloudflare.com"></script>
   <script src="https://cloudflare.com"></script>
+  <style>
+    :root { --primaria: #1e3a5f; --secundaria: #2b5876; --fundo: #f0f2f5; --branco: #ffffff; --texto: #1f2937; --cinza: #6b7280; --verde: #10b981; --amarelo: #f59e0b; --vermelho: #ef4444; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #d1d5db; display: flex; justify-content: center; min-height: 100vh; }
+    .app-container { width: 100%; max-width: 480px; background: var(--fundo); display: flex; flex-direction: column; height: 100vh; box-shadow: 0 0 25px rgba(0,0,0,0.15); position: relative; }
+    .app-header { background: linear-gradient(135deg, var(--primaria), var(--secundaria)); color: var(--branco); padding: 14px 16px; border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .header-top h1 { font-size: 1.15rem; }
+    .badge-instrumento { background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; }
+    .aluno-bar { display: flex; gap: 6px; }
+    .aluno-bar select { flex: 1; padding: 8px 10px; border-radius: 8px; border: none; font-weight: 600; color: var(--texto); font-size: 0.9rem; }
+    .btn-icon { border: none; width: 36px; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; font-size: 1.1rem; }
+    .btn-add { background: var(--verde); }
+    .btn-del { background: rgba(255,255,255,0.2); font-size: 0.95rem; }
+    .app-content { flex: 1; overflow-y: auto; padding: 12px; padding-bottom: 75px; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+    .card { background: var(--branco); border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    .label-titulo { display: block; font-size: 0.82rem; font-weight: 700; color: var(--primaria); margin-bottom: 6px; }
+    .input-full { width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.9rem; }
+    .input-busca { margin-top: 8px; background: #f9fafb; }
+    .filtros-status { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; }
+    .filtro-btn { padding: 5px 10px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 16px; font-size: 0.78rem; white-space: nowrap; cursor: pointer; }
+    .filtro-btn.active { background: var(--primaria); color: white; border-color: var(--primaria); }
+    .resumo-strip { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--cinza); margin-bottom: 8px; padding: 0 4px; font-weight: 600; }
+    .licao-card { background: var(--branco); border-radius: 10px; padding: 11px 12px; margin-bottom: 8px; border-left: 5px solid #9ca3af; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .licao-card.status-Aprovado { border-left-color: var(--verde); }
+    .licao-card.status-Repassar { border-left-color: var(--amarelo); }
+    .licao-card.status-Reprovado { border-left-color: var(--vermelho); }
+    .licao-info { flex: 1; padding-right: 8px; }
+    .licao-info h4 { font-size: 0.92rem; color: var(--texto); }
+    .licao-info p { font-size: 0.78rem; color: var(--cinza); margin-top: 2px; }
+    .licao-obs-preview { font-size: 0.76rem; color: var(--primaria); font-style: italic; margin-top: 4px; }
+    .status-pill { font-size: 0.72rem; font-weight: 700; padding: 4px 8px; border-radius: 8px; background: #f3f4f6; white-space: nowrap; }
+    .chart-box { position: relative; height: 250px; margin-top: 10px; }
+    .diag-item { font-size: 0.85rem; margin-bottom: 6px; line-height: 1.4; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .stat-box { background: #f9fafb; padding: 10px; border-radius: 8px; text-align: center; }
+    .stat-box strong { display: block; font-size: 1.2rem; color: var(--primaria); }
+    .stat-box span { font-size: 0.75rem; color: var(--cinza); }
+    .export-buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .btn-export { padding: 11px; border: none; border-radius: 8px; color: white; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .btn-pdf { background: #dc2626; }
+    .btn-excel { background: #059669; }
+    .metronomo-box { margin-top: 8px; }
+    .metronomo-box input[type="range"] { width: 100%; }
+    .metronomo-controles { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+    .btn-metro { background: var(--primaria); color: white; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .backup-row { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-sec { flex: 1; text-align: center; background: #e5e7eb; color: var(--texto); border: none; padding: 9px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .bottom-nav { position: absolute; bottom: 0; width: 100%; background: var(--branco); display: flex; border-top: 1px solid #e5e7eb; padding: 7px 0; }
+    .nav-item { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; color: var(--cinza); cursor: pointer; }
+    .nav-item span { font-size: 1.25rem; }
+    .nav-item small { font-size: 0.72rem; font-weight: 600; margin-top: 2px; }
+    .nav-item.active { color: var(--primaria); }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); justify-content: center; align-items: flex-end; z-index: 100; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: var(--branco); width: 100%; max-width: 480px; border-top-left-radius: 20px; border-top-right-radius: 20px; padding: 18px; max-height: 92vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .btn-fechar { background: #f3f4f6; border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; cursor: pointer; }
+    .modal-sub { font-size: 0.82rem; color: var(--cinza); margin-bottom: 12px; }
+    .form-row { display: flex; gap: 8px; }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+    .checklist-grid { display: flex; flex-direction: column; gap: 7px; background: #f9fafb; padding: 10px; border-radius: 8px; }
+    .check-item { display: flex !important; align-items: center; gap: 8px; font-weight: 500 !important; margin: 0 !important; font-size: 0.85rem; }
+    .btn-salvar { width: 100%; padding: 12px; background: var(--primaria); color: white; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin-top: 4px; }
+  </style>
 </head>
 <body>
-  <!-- Estrutura de abas (Estudos, Dashboard e Relatórios), modais de avaliação e script JavaScript completo de gestão -->
+
   <div class="app-container">
     <header class="app-header">
       <div class="header-top">
@@ -24,8 +91,8 @@
         <button class="btn-icon btn-del" onclick="removerAluno()" title="Excluir Aluno">🗑</button>
       </div>
     </header>
+
     <main class="app-content">
-      <!-- Seções de Estudos, Dashboard e Relatórios -->
       <section id="tab-licoes" class="tab-section active">
         <div class="card">
           <label class="label-titulo">1. Escolha o Método ou Hinário:</label>
@@ -38,7 +105,9 @@
             <option value="SUZUKI">Método Suzuki (Vol. 1 a 3)</option>
             <option value="SCHRADIECK">H. Schradieck — Técnica e Dedilhado</option>
           </select>
+
           <input type="text" id="input-busca" class="input-full input-busca" placeholder="🔍 Buscar por número, lição ou página..." onkeyup="renderizarLicoes()">
+
           <div class="filtros-status">
             <button class="filtro-btn active" onclick="filtrarStatus('Todos', this)">Todos</button>
             <button class="filtro-btn" onclick="filtrarStatus('Aprovado', this)">🟢 Aprovado</button>
@@ -47,12 +116,11 @@
             <button class="filtro-btn" onclick="filtrarStatus('Pendente', this)">⚪ Pendente</button>
           </div>
         </div>
+
         <div id="resumo-metodo" class="resumo-strip"></div>
         <div id="lista-licoes" class="lista-cards"></div>
       </section>
-      <!-- Demais abas e script completo incorporados no arquivo final -->
-    </main>
-  </div>
-  <!-- O código HTML completo, incluindo as abas de Dashboard, Relatórios, Modal de Avaliação e o script JavaScript completo (com catálogos, gráficos Chart.js, metrônomo e funções de exportação PDF/Excel), encontra-se disponível na estrutura original do repositório. -->
-</body>
-</html>
+
+      <section id="tab-dashboard" class="tab-section">
+        <div class="card">
+          <h2>📊 Perfil Técnico do Violinista</h2>
