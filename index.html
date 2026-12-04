@@ -361,7 +361,7 @@
     }
     function atualizarDashboard() {
       const regs = Object.values(db[alunoId] || {}), tot = regs.length, keys = ["postura","afinacao","arcada","dedilhado","divisao"];
-      const pct = tot ? keys.map(k => Math.round(regs.filter(r => r[k]).length / tot * 100)) :;
+      const pct = tot ? keys.map(k => Math.round(regs.filter(r => r[k]).length / tot * 100)) : new Array(5).fill(0);
       if (typeof Chart !== "undefined") {
         if (chart) chart.destroy();
         chart = new Chart(document.getElementById("graficoRadar"), {
