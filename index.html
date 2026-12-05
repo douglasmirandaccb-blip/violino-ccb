@@ -9,7 +9,19 @@
   <script src="https://cloudflare.com"></script>
   <script src="https://cloudflare.com"></script>
   <style>
-    :root { --primaria: #1e3a5f; --suave: #eef2f6; --fundo: #f8fafc; --branco: #ffffff; --borda: #1e3a5f; --texto: #0f172a; --cinza: #64748b; --verde: #10b981; --amarelo: #f59e0b; --vermelho: #ef4444; --laranja: #f97316; }
+    :root {
+      --primaria: #1e3a5f;
+      --suave: #eef2f6;
+      --fundo: #f8fafc;
+      --branco: #ffffff;
+      --borda: #1e3a5f;
+      --texto: #0f172a;
+      --cinza: #64748b;
+      --verde: #10b981;
+      --amarelo: #f59e0b;
+      --vermelho: #ef4444;
+      --laranja: #f97316;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; box-shadow: none !important; -webkit-tap-highlight-color: transparent; }
     html { font-size: 16px; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.5; overflow-x: hidden; }
@@ -186,19 +198,57 @@
       <button class="nav-item" onclick="mudarAba('tab-relatorios', this)"><span>📑</span><small>Relatórios</small></button>
     </nav>
   </div>
-
-  <!-- Modais de Cadastro/Edição de Alunos, Lições e Início da Tag Script -->
-     <div id="modal-aluno" class="modal-overlay">
-    <!-- Modal de cadastro de aluno com campos de nome, nascimento, telefone, pais e endereço -->
+  <div id="modal-aluno" class="modal-overlay">
     <div class="modal-box">
-      <!-- (Conteúdo completo do modal de aluno disponível no arquivo original) -->
+      <div class="modal-header">
+        <h3 id="titulo-modal-aluno">Cadastrar Novo Aluno</h3>
+        <button class="btn-fechar" onclick="fecharModalAluno()">✕</button>
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Nome Completo do Aluno *</label>
+        <input type="text" id="cad-nome" placeholder="Ex: João Gabriel Silva">
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Data de Nascimento</label>
+        <input type="date" id="cad-nasc">
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Telefone / WhatsApp (com DDD)</label>
+        <input type="tel" id="cad-tel" placeholder="Ex: 11999998888">
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Nome dos Pais / Responsável (quando menor)</label>
+        <input type="text" id="cad-pais" placeholder="Ex: Marcos Silva e Ana Silva">
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Contato dos Pais (WhatsApp / Telefone)</label>
+        <input type="tel" id="cad-tel-pais" placeholder="Ex: 11988887777">
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Endereço Completo</label>
+        <input type="text" id="cad-end" placeholder="Rua, número, bairro, cidade">
+      </div>
+      <button class="btn-salvar" onclick="salvarAluno()">💾 Salvar Ficha do Aluno</button>
+      <button id="btn-excluir-aluno" onclick="excluirAlunoAtual()" style="width:100%; margin-top:0.5rem; padding:0.65rem; background:none; border:1.5px solid var(--vermelho); color:var(--vermelho); border-radius:8px; font-size:0.88rem; font-weight:700; cursor:pointer;">🗑 Excluir este Aluno</button>
     </div>
   </div>
 
   <div id="modal-licao" class="modal-overlay">
-    <!-- Modal para adição de novas páginas e lições -->
     <div class="modal-box">
-      <!-- (Conteúdo completo do modal de lição disponível no arquivo original) -->
+      <div class="modal-header">
+        <h3 id="titulo-modal-licao">Nova Página / Lição</h3>
+        <button class="btn-fechar" onclick="fecharModalLicao()">✕</button>
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Número da Página *</label>
+        <input type="text" id="edit-licao-pag" placeholder="Ex: 44">
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Nome da Lição / Estudo *</label>
+        <input type="text" id="edit-licao-titulo" placeholder="Ex: Lição 15 — Estudo de Escalas">
+      </div>
+      <button class="btn-salvar" onclick="salvarLicaoManual()">💾 Salvar Página / Lição</button>
+      <button id="btn-excluir-licao" onclick="excluirLicaoManual()" style="width:100%; margin-top:0.5rem; padding:0.65rem; background:none; border:1.5px solid var(--vermelho); color:var(--vermelho); border-radius:8px; font-size:0.88rem; font-weight:700; cursor:pointer;">🗑 Excluir esta Lição</button>
     </div>
   </div>
 
@@ -224,4 +274,159 @@
       ],
       VIOLINO_CCB: [],
       LAOUREUX_1: [
+        { id: "L1_P03", titulo: "Introdução: Postura Geral (Violino e Arco)", pagina: 3 },
+        { id: "L1_P05", titulo: "Part I — Cordas Soltas (Exercícios 1 a 6)", pagina: 5 },
+        { id: "L1_P06", titulo: "Cordas Soltas — Exercícios 7 a 16 (No Talão)", pagina: 6 },
+        { id: "L1_P07", titulo: "Arco Inteiro e Divisão — Exercícios 17 a 24", pagina: 7 },
+        { id: "L1_P08", titulo: "Velocidade do Arco — Exercícios 25 a 32", pagina: 8 },
+        { id: "L1_P09", titulo: "O Legato: Notas Ligadas (Exercícios 33 a 41)", pagina: 9 },
+        { id: "L1_P10", titulo: "A Mão Esquerda — 1º Dedo (Exercícios 1 a 6)", pagina: 10 },
+        { id: "L1_P11", titulo: "A Mão Esquerda — 2º e 3º Dedos (Exercícios 7 a 11)", pagina: 11 },
+        { id: "L1_P12", titulo: "A Mão Esquerda — 4º Dedo (Exercícios 12 a 14)", pagina: 12 },
+        { id: "L1_P13", titulo: "Os Intervalos: Segunda (Exercícios 1 a 5)", pagina: 13 },
+        { id: "L1_P14", titulo: "Segunda (Exercício 6) e Escala de Sol Maior (7 a 9)", pagina: 14 },
+        { id: "L1_P15", titulo: "Os Intervalos: Terça (Exercícios 1 a 4 e 1-2)", pagina: 15 },
+        { id: "L1_P16", titulo: "Escala de Ré Maior (Exercícios 3 e 4)", pagina: 16 },
+        { id: "L1_P17", titulo: "Os Intervalos: Quarta (Exercícios 1 e 2)", pagina: 17 },
+        { id: "L1_P18", titulo: "Quinta, Quinta Diminuta e Sexta", pagina: 18 },
+        { id: "L1_P19", titulo: "Sétima, Oitava e Revisão dos Intervalos (1 a 3)", pagina: 19 },
+        { id: "L1_P20", titulo: "Legato: Notas Ligadas em 2 Partes (Exercícios 1 e 2)", pagina: 20 },
+        { id: "L1_P21", titulo: "Legato: Dividir o Arco em 3 Partes (Exercício 3)", pagina: 21 },
+        { id: "L1_P22", titulo: "Estudo Melódico — Andante", pagina: 22 },
+        { id: "L1_P23", titulo: "Melodia (Andante) e Escala de Dó Maior", pagina: 23 },
+        { id: "L1_P24", titulo: "Golpes de Arco — Exercícios 1 a 4", pagina: 24 },
+        { id: "L1_P25", titulo: "Golpes de Arco — Exercícios 5 a 7", pagina: 25 },
+        { id: "L1_P26", titulo: "Golpes de Arco — Exercícios 8 a 11", pagina: 26 },
+        { id: "L1_P27", titulo: "Escalas (Dó, Sol, Ré Maior) e Flexibilidade do Pulso", pagina: 27 },
+        { id: "L1_P28", titulo: "Étude 1 (Andante) e Escala de Lá Maior", pagina: 28 },
+        { id: "L1_P29", titulo: "Étude 2 (Moderato)", pagina: 29 },
+        { id: "L1_P30", titulo: "Andantino e Exercício Sostenuto", pagina: 30 },
+        { id: "L1_P31", titulo: "Escala de Sol Maior, Mi Menor e Air by Händel", pagina: 31 },
+        { id: "L1_P32", titulo: "Síncopes, Síncopes Interrompidas e Escala de Lá Maior", pagina: 32 },
+        { id: "L1_P33", titulo: "Estudo Melódico — Andantino", pagina: 33 },
+        { id: "L1_P34", titulo: "A Escala Cromática (1ª Posição)", pagina: 34 },
+        { id: "L1_P35", titulo: "O Martelé (Grands Détachés), Fá Maior e Ré Menor", pagina: 35 },
+        { id: "L1_P36", titulo: "Étude 1 sobre o Grand Détaché (Moderato)", pagina: 36 },
+        { id: "L1_P37", titulo: "Étude 2 — Grands Détachés (Moderato)", pagina: 37 },
+        { id: "L1_P38", titulo: "O Martelé (Ré Menor e Étude Allegretto)", pagina: 38 },
+        { id: "L1_P40", titulo: "Staccato no Mesmo Arco (Allegretto)", pagina: 40 },
+        { id: "L1_P41", titulo: "Étude — Staccato e Détaché (Allegretto)", pagina: 41 },
+        { id: "L1_P42", titulo: "Exercícios de Relaxamento do Braço Direito (1 a 4)", pagina: 42 },
+        { id: "L1_P43", titulo: "Estudo Final — Moderato (3 Formas de Prática)", pagina: 43 }
+      ],
+      LAOUREUX_3: [
+        { id: "L3_01", titulo: "Lição 1 — Estudo da 3ª Posição", pagina: 4 },
+        { id: "L3_02", titulo: "Lição 2 — Mudança 1ª para 3ª Posição", pagina: 10 },
+        { id: "L3_03", titulo: "Lição 3 — Estudo da 2ª Posição", pagina: 16 },
+        { id: "L3_04", titulo: "Lição 4 — Estudo da 4ª e 5ª Posições", pagina: 22 },
+        { id: "L3_05", titulo: "Lição 5 — Escalas em Duas Oitavas", pagina: 30 }
+      ],
+      HANS_SITT_1: [
+        { id: "HS1_01", titulo: "Estudo 1 — Cordas Soltas e Détaché", pagina: 3 },
+        { id: "HS1_02", titulo: "Estudo 2 — Fôrma de Mão (1ª Posição)", pagina: 5 },
+        { id: "HS1_03", titulo: "Estudo 3 — Ligaduras e Mudança de Corda", pagina: 8 },
+        { id: "HS1_04", titulo: "Estudo 4 — Agilidade do 4º Dedo", pagina: 12 },
+        { id: "HS1_05", titulo: "Estudo 5 — Sincopado e Golpes de Arco", pagina: 16 },
+        { id: "HS1_06", titulo: "Estudo 6 — Escalas e Arpejos (Book 1)", pagina: 20 }
+      ],
+      HINARIO_5: []
+    };
 
+    for (let i = 1; i <= 214; i++) {
+      let pag = Math.ceil(i * 0.42) + 4;
+      if (i === 113) pag = 46;
+      if (i === 162) pag = 67;
+      CATALOGO_METODOS.VIOLINO_CCB.push({ id: "VCCB_" + i, titulo: "Lição " + i, pagina: pag });
+    }
+    for (let i = 1; i <= 480; i++) CATALOGO_METODOS.HINARIO_5.push({ id: "HINO_" + i, titulo: "Hino " + i, pagina: i });
+    let alunos = JSON.parse(localStorage.getItem("ccb_alunos_v2")) || [{ id: "al_1", nome: "Aluno Exemplo", nasc: "", tel: "", pais: "", telPais: "", end: "" }];
+    let alunoId = alunos[0].id, editandoAluno = false, filtro = "Todos", pagIndex = 0, chart = null, licaoEditandoId = null;
+    let db = JSON.parse(localStorage.getItem("ccb_db_v2")) || {};
+    const catSalvo = JSON.parse(localStorage.getItem("ccb_catalogo_custom"));
+    if (catSalvo) Object.assign(CATALOGO_METODOS, catSalvo);
+
+    function salvarCatalogoLocal() { localStorage.setItem("ccb_catalogo_custom", JSON.stringify(CATALOGO_METODOS)); }
+
+    function init() {
+      const s = document.getElementById("select-aluno");
+      s.innerHTML = alunos.map(a => `<option value="${a.id}">${a.nome}</option>`).join("");
+      s.value = alunoId;
+      atualizarCabecalhoAluno();
+      renderizarLicoes();
+    }
+
+    function atualizarCabecalhoAluno() {
+      const a = alunos.find(x => x.id === alunoId) || alunos[0];
+      const numLimpo = (a.tel || a.telPais || "").replace(/\D/g, "");
+      const link = document.getElementById("link-whatsapp");
+      if (numLimpo.length >= 10) {
+        link.href = `https://wa.me{numLimpo}?text=${encodeURIComponent("Olá! Paz de Deus. Segue o acompanhamento das aulas de violino de " + a.nome + ":")}`;
+        link.classList.remove("disabled");
+      } else { link.href = "#"; link.classList.add("disabled"); }
+      const info = [];
+      if (a.nasc) info.push("🎂 Nasc: " + a.nasc.split("-").reverse().join("/"));
+      if (a.tel) info.push("📱 Tel: " + a.tel);
+      if (a.pais) info.push("👨‍👩‍👦 Pais: " + a.pais + (a.telPais ? " (" + a.telPais + ")" : ""));
+      if (a.end) info.push("📍 " + a.end);
+      document.getElementById("aluno-resumo-info").innerHTML = info.length ? info.map(i => `<span>${i}</span>`).join("") : "<span>Toque em ✏️ para completar a ficha do aluno (WhatsApp, pais e endereço).</span>";
+    }
+
+    function trocarAluno() { alunoId = document.getElementById("select-aluno").value; atualizarCabecalhoAluno(); renderizarLicoes(); atualizarDashboard(); atualizarPreviaHistorico(); }
+
+    function abrirModalAluno(editar) {
+      editandoAluno = editar;
+      const a = editar ? alunos.find(x => x.id === alunoId) : { nome: "", nasc: "", tel: "", pais: "", telPais: "", end: "" };
+      document.getElementById("titulo-modal-aluno").innerText = editar ? "Editar Ficha do Aluno" : "Cadastrar Novo Aluno";
+      ["nome","nasc","tel","pais","tel-pais","end"].forEach((k, idx) => document.getElementById("cad-" + k).value = [a.nome, a.nasc, a.tel, a.pais, a.telPais, a.end][idx] || "");
+      document.getElementById("btn-excluir-aluno").style.display = editar ? "block" : "none";
+      document.getElementById("modal-aluno").classList.add("open");
+    }
+
+    function fecharModalAluno() { document.getElementById("modal-aluno").classList.remove("open"); }
+
+    function salvarAluno() {
+      const nome = document.getElementById("cad-nome").value.trim();
+      if (!nome) return alert("Informe o nome do aluno.");
+      const dados = { id: editandoAluno ? alunoId : "al_" + Date.now(), nome, nasc: document.getElementById("cad-nasc").value, tel: document.getElementById("cad-tel").value.trim(), pais: document.getElementById("cad-pais").value.trim(), telPais: document.getElementById("cad-tel-pais").value.trim(), end: document.getElementById("cad-end").value.trim() };
+      if (editandoAluno) alunos[alunos.findIndex(x => x.id === alunoId)] = dados;
+      else { alunos.push(dados); alunoId = dados.id; }
+      localStorage.setItem("ccb_alunos_v2", JSON.stringify(alunos));
+      fecharModalAluno(); init();
+    }
+
+    function excluirAlunoAtual() {
+      if (alunos.length <= 1) return alert("Mantenha ao menos um aluno cadastrado.");
+      if (confirm("Deseja excluir este aluno e todo o histórico dele?")) { alunos = alunos.filter(x => x.id !== alunoId); delete db[alunoId]; localStorage.setItem("ccb_alunos_v2", JSON.stringify(alunos)); localStorage.setItem("ccb_db_v2", JSON.stringify(db)); alunoId = alunos[0].id; fecharModalAluno(); init(); }
+    }
+
+    function abrirModalLicao(itemId) {
+      licaoEditandoId = itemId;
+      const met = document.getElementById("select-metodo").value;
+      const item = itemId ? CATALOGO_METODOS[met].find(x => x.id === itemId) : { pagina: "", titulo: "" };
+      document.getElementById("titulo-modal-licao").innerText = itemId ? "Editar Página / Lição" : "Nova Página no Método";
+      document.getElementById("edit-licao-pag").value = item.pagina || "";
+      document.getElementById("edit-licao-titulo").value = item.titulo || "";
+      document.getElementById("btn-excluir-licao").style.display = itemId ? "block" : "none";
+      document.getElementById("modal-licao").classList.add("open");
+    }
+
+    function fecharModalLicao() { document.getElementById("modal-licao").classList.remove("open"); }
+
+    function salvarLicaoManual() {
+      const pag = parseInt(document.getElementById("edit-licao-pag").value), titulo = document.getElementById("edit-licao-titulo").value.trim();
+      if (!pag || !titulo) return alert("Preencha o número da página e o nome da lição.");
+      const met = document.getElementById("select-metodo").value;
+      if (licaoEditandoId) { const idx = CATALOGO_METODOS[met].findIndex(x => x.id === licaoEditandoId); if (idx > -1) { CATALOGO_METODOS[met][idx].pagina = pag; CATALOGO_METODOS[met][idx].titulo = titulo; } }
+      else CATALOGO_METODOS[met].push({ id: met + "_" + Date.now(), titulo, pagina: pag });
+      CATALOGO_METODOS[met].sort((a, b) => a.pagina - b.pagina);
+      salvarCatalogoLocal(); fecharModalLicao(); renderizarLicoes();
+    }
+
+    function excluirLicaoManual() {
+      if (!confirm("Remover esta página da lista do método?")) return;
+      const met = document.getElementById("select-metodo").value;
+      CATALOGO_METODOS[met] = CATALOGO_METODOS[met].filter(x => x.id !== licaoEditandoId);
+      salvarCatalogoLocal(); fecharModalLicao(); renderizarLicoes();
+    }
+
+    function mudarMetodo() { pagIndex = 0; renderizarLicoes(); }
