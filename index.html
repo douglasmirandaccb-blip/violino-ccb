@@ -180,10 +180,14 @@
       <section id="tab-relatorios" class="tab-section">
         <div class="card">
           <h2>📄 Exportar Boletim do Aluno</h2>
-          <div class="export-buttons">
+            <div class="export-buttons">
             <button class="btn-export btn-pdf" onclick="exportarPDF()">📕 Baixar Relatório em PDF</button>
             <button class="btn-export btn-excel" onclick="exportarExcel()">📗 Baixar Planilha Excel (.xlsx)</button>
+            <button class="btn-export" style="background:var(--primaria);" onclick="exportarBackup()">☁️ Salvar Backup Completo (.json)</button>
+            <button class="btn-export" style="background:#475569;" onclick="document.getElementById('input-restaurar').click()">📥 Restaurar Backup (.json)</button>
+            <input type="file" id="input-restaurar" accept=".json" style="display:none;" onchange="importarBackup(event)">
           </div>
+
         </div>
         <div class="card">
           <h3 style="font-size:1rem; color:var(--primaria); margin-bottom:0.4rem;">Histórico Registrado</h3>
@@ -712,6 +716,52 @@
       XLSX.utils.book_append_sheet(wb, ws, "Avaliacoes");
       XLSX.writeFile(wb, "Planilha_" + a.nome.split(" ")[0] + ".xlsx");
     }
+          function exportarBackup() {
+      const dados = {
+        dataBackup: new Date().toISOString(),
+        alunos: JSON.parse(localStorage.getItem("ccb_alunos_v2") || "[]"),
+        avaliacoes: JSON.parse(localStorage.getItem("ccb_db_v2") || "{}"),
+        catalogo: JSON.parse(localStorage.getItem("ccb_catalogo_custom") || "null")
+      };
+      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Backup_Gestao_CCB_" + new Date().toISOString().split("T")[0] + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importarBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const dados = JSON.parse(e.target.result);
+          if (!dados.alunos || !dados.avaliacoes) return alert("Arquivo de backup inválido.");
+          if (!confirm("Isso substituirá os dados atuais pelos do backup. Deseja continuar?")) return;
+          localStorage.setItem("ccb_alunos_v2", JSON.stringify(dados.alunos));
+          localStorage.setItem("ccb_db_v2", JSON.stringify(dados.avaliacoes));
+          if (dados.catalogo) {
+            localStorage.setItem("ccb_catalogo_custom", JSON.stringify(dados.catalogo));
+            Object.assign(CATALOGO_METODOS, dados.catalogo);
+          }
+          alunos = dados.alunos;
+          db = dados.avaliacoes;
+          alunoId = alunos[0].id;
+          init();
+          atualizarPreviaHistorico();
+          alert("Backup restaurado com sucesso!");
+        } catch (err) {
+          alert("Erro ao ler o arquivo de backup.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    window.onload = init;
 
     window.onload = init;
   </script>
