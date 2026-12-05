@@ -716,6 +716,29 @@
       XLSX.utils.book_append_sheet(wb, ws, "Avaliacoes");
       XLSX.writeFile(wb, "Planilha_" + a.nome.split(" ")[0] + ".xlsx");
     }
+
+        function exportarBackup() {
+      const dados = {
+        dataBackup: new Date().toISOString(),
+        alunos: alunos,
+        avaliacoes: db,
+        catalogo: CATALOGO_METODOS
+      };
+      const conteudo = JSON.stringify(dados, null, 2);
+      const blob = new Blob([conteudo], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.style.display = "none";
+      a.href = url;
+      a.download = "Backup_Gestao_CCB_" + new Date().toISOString().split("T")[0] + ".json";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+    }
+
           function exportarBackup() {
       const dados = {
         dataBackup: new Date().toISOString(),
