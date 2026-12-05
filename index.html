@@ -544,13 +544,15 @@
         return true;
       });
 
-      const porPagina = 5;
+            const porPagina = 1;
       const totalBlocos = Math.max(1, Math.ceil(filtrados.length / porPagina));
       if (pagIndex >= totalBlocos) pagIndex = totalBlocos - 1;
       const visiveis = filtrados.slice(pagIndex * porPagina, (pagIndex + 1) * porPagina);
 
-      document.getElementById("pag-texto").innerText = `Página ${pagIndex + 1} de ${totalBlocos}`;
-      document.getElementById("resumo-metodo").innerText = `Exibindo ${visiveis.length} páginas do livro`;
+      document.getElementById("pag-texto").innerText = visiveis.length ? `Pág. ${visiveis[0].pagina} do livro (${pagIndex + 1} de ${totalBlocos})` : "Nenhuma página";
+      document.getElementById("resumo-metodo").innerText = "Exibindo 1 página por vez";
+
+
       document.getElementById("btn-ant").disabled = pagIndex <= 0;
       document.getElementById("btn-prox").disabled = pagIndex >= totalBlocos - 1;
 
