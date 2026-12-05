@@ -709,23 +709,53 @@
       document.getElementById("previa-historico").innerHTML = regs.length ? regs.map(r => `<div style="border-bottom:1px solid var(--borda);padding:0.55rem 0;font-size:0.84rem;"><strong>${r.metodo}</strong> • Pág. ${r.pagina} - ${r.titulo} — <strong>${r.status}</strong><br><span style="color:var(--cinza);">${r.data ? r.data.split('-').reverse().join('/') : ''} | Obs: ${r.obs || '-'}</span></div>`).join("") : "<p style='font-size:0.85rem;color:var(--cinza);'>Nenhum registro avaliado ainda.</p>";
     }
 
-    function exportarPDF() {
-      const { jsPDF } = window.jspdf, doc = new jsPDF();
-      const a = alunos.find(x => x.id === alunoId);
-      const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs);
-      doc.text("Relatório Musical CCB (Violino) — " + a.nome, 14, 18);
-      doc.autoTable({ startY: 25, head: [["Data","Método","Página / Lição","Critérios","Situação","Observação"]], body: regs.map(r => [r.data ? r.data.split('-').reverse().join('/') : '-', r.metodo, `Pág. ${r.pagina} - ${r.titulo}`, ["postura","afinacao","arcada","dedilhado","divisao"].filter(k=>r[k]).join(", "), r.status, r.obs || "-"]), styles: { fontSize: 8 } });
-      doc.save("Relatorio_" + a.nome.split(" ")[0] + ".pdf");
+        function carregarScript(url) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = url;
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
     }
 
-    function exportarExcel() {
+    function baixarArquivoBlob(blob, nomeArquivo) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.style.display = "none";
+      a.href = url;
+      a.download = nomeArquivo;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1500);
+    }
+
+    async function exportarPDF() {
       const a = alunos.find(x => x.id === alunoId);
       const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs);
+      if (!regs.length) return alert("Avalie pelo menos uma lição (Aprovado, Repassar, Reprovado ou Observação) antes de gerar o PDF.");
+      if (!window.jspdf) {
+        await carregarScript("https://cloudflare.com");
+        await carregarScript("https://cloudflare.com");
+      }
+      const { jsPDF } = window.jspdf, doc = new jsPDF();
+      doc.text("Relatório Musical CCB (Violino) — " + a.nome, 14, 18);
+      doc.autoTable({ startY: 25, head: [["Data","Método","Página / Lição","Critérios","Situação","Observação"]], body: regs.map(r => [r.data ? r.data.split('-').reverse().join('/') : '-', r.metodo, `Pág. ${r.pagina} - ${r.titulo}`, ["postura","afinacao","arcada","dedilhado","divisao"].filter(k=>r[k]).join(", "), r.status, r.obs || "-"]), styles: { fontSize: 8 } });
+      baixarArquivoBlob(doc.output("blob"), "Relatorio_" + a.nome.split(" ")[0] + ".pdf");
+    }
+
+    async function exportarExcel() {
+      const a = alunos.find(x => x.id === alunoId);
+      const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs);
+      if (!regs.length) return alert("Avalie pelo menos uma lição (Aprovado, Repassar, Reprovado ou Observação) antes de gerar a planilha.");
+      if (typeof XLSX === "undefined") await carregarScript("https://cloudflare.com");
       const rows = regs.map(r => ({ Aluno: a.nome, Data: r.data, Metodo: r.metodo, Pagina: r.pagina, Licao: r.titulo, Postura: r.postura?"Sim":"Não", Afinacao: r.afinacao?"Sim":"Não", Arcada: r.arcada?"Sim":"Não", Dedilhado: r.dedilhado?"Sim":"Não", Divisao: r.divisao?"Sim":"Não", Situacao: r.status, Observacao: r.obs }));
       const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Avaliacoes");
-      XLSX.writeFile(wb, "Planilha_" + a.nome.split(" ")[0] + ".xlsx");
+      const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+      baixarArquivoBlob(new Blob([wbout], { type: "application/octet-stream" }), "Planilha_" + a.nome.split(" ")[0] + ".xlsx");
     }
+
 
         function exportarBackup() {
       const dados = {
