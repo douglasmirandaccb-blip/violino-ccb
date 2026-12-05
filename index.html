@@ -71,6 +71,20 @@
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
     .btn-fechar { background: var(--fundo); border: 1px solid var(--borda); width: 2rem; height: 2rem; border-radius: 50%; font-weight: bold; cursor: pointer; }
     .btn-salvar { width: 100%; padding: 0.8rem; background: var(--primaria); color: #fff; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 0.5rem; }
+    .pagina-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding-bottom: 0.65rem; margin-bottom: 0.65rem; border-bottom: 1px solid var(--borda); }
+    .pagina-acoes { display: flex; gap: 0.35rem; flex-shrink: 0; }
+    .btn-mini { background: var(--suave); color: var(--primaria); border: none; padding: 0.3rem 0.55rem; border-radius: 8px; cursor: pointer; font-size: 0.78rem; font-weight: 600; }
+    .exercicio-row { background: var(--fundo); border: 1px solid var(--borda); border-left: 4px solid #cbd5e1; border-radius: 10px; padding: 0.65rem; margin-bottom: 0.55rem; }
+    .exercicio-row:last-child { margin-bottom: 0; }
+    .exercicio-row.status-Aprovado { border-left-color: var(--verde); background: #f0fdf4; }
+    .exercicio-row.status-Repassar { border-left-color: var(--amarelo); background: #fffbeb; }
+    .exercicio-row.status-Reprovado { border-left-color: var(--vermelho); background: #fef2f2; }
+    .ex-linha-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.45rem; }
+    .ex-check-nome { display: flex; align-items: center; gap: 0.45rem; font-weight: 700; font-size: 0.9rem; flex: 1 1 140px; cursor: pointer; }
+    .ex-data { width: auto !important; flex: 1 1 125px; padding: 0.35rem 0.5rem !important; font-size: 0.82rem !important; }
+    .ex-status { width: auto !important; flex: 1 1 125px; padding: 0.35rem 0.5rem !important; font-size: 0.82rem !important; font-weight: 600; }
+    .ex-obs { padding: 0.4rem 0.6rem !important; font-size: 0.83rem !important; margin-top: 0.35rem; }
+
   </style>
 </head>
 <body>
@@ -450,23 +464,49 @@
       if (id === "tab-relatorios") atualizarPreviaHistorico();
     }
 
-    function garantirRegistro(item) {
+       function obterExerciciosDaPagina(item) {
+      if (item.exercicios && item.exercicios.length) return item.exercicios;
+      const match = item.titulo.match(/(\d+)\s*a\s*(\d+)/i);
+      if (match) {
+        const ini = parseInt(match[1]), fim = parseInt(match[2]), lista = [];
+        for (let n = ini; n <= fim; n++) lista.push("Lição " + n);
+        return lista;
+      }
+      return ["Lição 1"];
+    }
+
+    function adicionarExercicioNaPagina(itemId) {
+      const met = document.getElementById("select-metodo").value;
+      const item = CATALOGO_METODOS[met].find(x => x.id === itemId);
+      if (!item) return;
+      const atuais = obterExerciciosDaPagina(item);
+      const sugestao = "Lição " + (atuais.length + 1);
+      const nome = prompt("Nome da nova lição/exercício desta página:", sugestao);
+      if (nome && nome.trim()) {
+        item.exercicios = [...atuais, nome.trim()];
+        salvarCatalogoLocal();
+        renderizarLicoes();
+      }
+    }
+
+    function garantirRegistro(item, exIdx, exNome) {
       if (!db[alunoId]) db[alunoId] = {};
-      if (!db[alunoId][item.id]) {
+      const regKey = item.id + "_" + exIdx;
+      if (!db[alunoId][regKey]) {
         const metNome = document.getElementById("select-metodo").options[document.getElementById("select-metodo").selectedIndex].text.split("—")[0].trim();
-        db[alunoId][item.id] = {
-          metodo: metNome, titulo: item.titulo, pagina: item.pagina,
+        db[alunoId][regKey] = {
+          metodo: metNome, titulo: item.titulo + " (" + exNome + ")", pagina: item.pagina,
           data: new Date().toISOString().split("T")[0], status: "Pendente", obs: "",
           postura: false, afinacao: false, arcada: false, dedilhado: false, divisao: false
         };
       }
-      return db[alunoId][item.id];
+      return db[alunoId][regKey];
     }
 
-    function atualizarCampoLicao(itemId, campo, valor, reRender) {
+    function atualizarCampoExercicio(itemId, exIdx, exNome, campo, valor, reRender) {
       const met = document.getElementById("select-metodo").value;
       const item = CATALOGO_METODOS[met].find(x => x.id === itemId);
-      const reg = garantirRegistro(item);
+      const reg = garantirRegistro(item, exIdx, exNome);
       reg[campo] = valor;
       if (campo === "check") {
         reg.status = valor ? "Aprovado" : "Pendente";
@@ -476,10 +516,10 @@
       if (reRender) renderizarLicoes();
     }
 
-    function togglePilar(itemId, pilar) {
+    function togglePilarExercicio(itemId, exIdx, exNome, pilar) {
       const met = document.getElementById("select-metodo").value;
       const item = CATALOGO_METODOS[met].find(x => x.id === itemId);
-      const reg = garantirRegistro(item);
+      const reg = garantirRegistro(item, exIdx, exNome);
       reg[pilar] = !reg[pilar];
       localStorage.setItem("ccb_db_v2", JSON.stringify(db));
       renderizarLicoes();
@@ -491,11 +531,15 @@
       const box = document.getElementById("lista-licoes");
       box.innerHTML = "";
       const todos = CATALOGO_METODOS[met] || [];
-      const aprovadosTotal = todos.filter(i => ((db[alunoId] || {})[i.id] || {}).status === "Aprovado").length;
+      const regsAluno = db[alunoId] || {};
 
       const filtrados = todos.filter(item => {
-        const st = ((db[alunoId] || {})[item.id] || {}).status || "Pendente";
-        if (filtro !== "Todos" && st !== filtro) return false;
+        const exs = obterExerciciosDaPagina(item);
+        const temStatus = exs.some((_, idx) => {
+          const st = (regsAluno[item.id + "_" + idx] || {}).status || "Pendente";
+          return filtro === "Todos" || st === filtro;
+        });
+        if (!temStatus) return false;
         if (busca && !item.titulo.toLowerCase().includes(busca) && !String(item.pagina).includes(busca)) return false;
         return true;
       });
@@ -506,55 +550,67 @@
       const visiveis = filtrados.slice(pagIndex * porPagina, (pagIndex + 1) * porPagina);
 
       document.getElementById("pag-texto").innerText = `Página ${pagIndex + 1} de ${totalBlocos}`;
-      document.getElementById("resumo-metodo").innerText = `Exibindo de 5 em 5 • 🟢 ${aprovadosTotal}/${todos.length} aprovados`;
+      document.getElementById("resumo-metodo").innerText = `Exibindo ${visiveis.length} páginas do livro`;
       document.getElementById("btn-ant").disabled = pagIndex <= 0;
       document.getElementById("btn-prox").disabled = pagIndex >= totalBlocos - 1;
 
       if (!visiveis.length) {
-        box.innerHTML = `<div class="card" style="text-align:center; color:var(--cinza);">Nenhuma lição encontrada neste filtro.</div>`;
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--cinza);">Nenhuma página encontrada neste filtro.</div>`;
         return;
       }
 
       visiveis.forEach(item => {
-        const reg = (db[alunoId] || {})[item.id] || { data: new Date().toISOString().split("T")[0], status: "Pendente", obs: "" };
-        const st = reg.status || "Pendente";
+        const exs = obterExerciciosDaPagina(item);
         const card = document.createElement("div");
-        card.className = "licao-card status-" + st;
-        card.innerHTML = `
-          <div class="licao-topo">
-            <input type="checkbox" class="licao-checkbox" ${st === "Aprovado" ? "checked" : ""} onchange="atualizarCampoLicao('${item.id}', 'check', this.checked, true)">
-             <div class="licao-titulo">Pág. ${item.pagina} - ${item.titulo}</div>
-            <button type="button" onclick="abrirModalLicao('${item.id}')" title="Editar página ou nome da lição" style="background:var(--suave); border:none; padding:0.3rem 0.55rem; border-radius:8px; cursor:pointer; font-size:0.8rem;">✏️</button>
+        card.className = "licao-card";
 
+        let linhasHtml = "";
+        exs.forEach((exNome, idx) => {
+          const reg = regsAluno[item.id + "_" + idx] || { data: new Date().toISOString().split("T")[0], status: "Pendente", obs: "" };
+          const st = reg.status || "Pendente";
+          if (filtro !== "Todos" && st !== filtro) return;
+
+          linhasHtml += `
+            <div class="exercicio-row status-${st}">
+              <div class="ex-linha-top">
+                <label class="ex-check-nome">
+                  <input type="checkbox" class="licao-checkbox" ${st === "Aprovado" ? "checked" : ""} onchange="atualizarCampoExercicio('${item.id}', ${idx}, '${exNome}', 'check', this.checked, true)">
+                  <span>${exNome}</span>
+                </label>
+                <input type="date" class="ex-data" value="${reg.data || ''}" onchange="atualizarCampoExercicio('${item.id}', ${idx}, '${exNome}', 'data', this.value, false)">
+                <select class="ex-status" onchange="atualizarCampoExercicio('${item.id}', ${idx}, '${exNome}', 'status', this.value, true)">
+                  <option value="Pendente" ${st === "Pendente" ? "selected" : ""}>⚪ Pendente</option>
+                  <option value="Aprovado" ${st === "Aprovado" ? "selected" : ""}>🟢 Aprovado</option>
+                  <option value="Reprovado" ${st === "Reprovado" ? "selected" : ""}>🔴 Reprovado</option>
+                  <option value="Repassar" ${st === "Repassar" ? "selected" : ""}>🟡 Repassar</option>
+                </select>
+              </div>
+              <div class="pilares-row" style="margin-bottom:0.35rem;">
+                <span class="pilar-tag ${reg.postura ? 'ok' : ''}" onclick="togglePilarExercicio('${item.id}',${idx},'${exNome}','postura')">Postura</span>
+                <span class="pilar-tag ${reg.afinacao ? 'ok' : ''}" onclick="togglePilarExercicio('${item.id}',${idx},'${exNome}','afinacao')">Afinação</span>
+                <span class="pilar-tag ${reg.arcada ? 'ok' : ''}" onclick="togglePilarExercicio('${item.id}',${idx},'${exNome}','arcada')">Arcada</span>
+                <span class="pilar-tag ${reg.dedilhado ? 'ok' : ''}" onclick="togglePilarExercicio('${item.id}',${idx},'${exNome}','dedilhado')">Dedilhado</span>
+                <span class="pilar-tag ${reg.divisao ? 'ok' : ''}" onclick="togglePilarExercicio('${item.id}',${idx},'${exNome}','divisao')">Divisão</span>
+              </div>
+              <textarea rows="1" class="ex-obs" placeholder="Observação da ${exNome}..." onchange="atualizarCampoExercicio('${item.id}', ${idx}, '${exNome}', 'obs', this.value, false)">${reg.obs || ''}</textarea>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="pagina-header">
+            <div class="licao-titulo">Pág. ${item.pagina} - ${item.titulo}</div>
+            <div class="pagina-acoes">
+              <button type="button" class="btn-mini" onclick="adicionarExercicioNaPagina('${item.id}')">+ Lição</button>
+              <button type="button" class="btn-mini" onclick="abrirModalLicao('${item.id}')">✏️</button>
+            </div>
           </div>
-          <div class="pilares-row">
-            <span class="pilar-tag ${reg.postura ? 'ok' : ''}" onclick="togglePilar('${item.id}','postura')">Postura</span>
-            <span class="pilar-tag ${reg.afinacao ? 'ok' : ''}" onclick="togglePilar('${item.id}','afinacao')">Afinação</span>
-            <span class="pilar-tag ${reg.arcada ? 'ok' : ''}" onclick="togglePilar('${item.id}','arcada')">Arcada</span>
-            <span class="pilar-tag ${reg.dedilhado ? 'ok' : ''}" onclick="togglePilar('${item.id}','dedilhado')">Dedilhado</span>
-            <span class="pilar-tag ${reg.divisao ? 'ok' : ''}" onclick="togglePilar('${item.id}','divisao')">Divisão</span>
-          </div>
-          <div class="campo-bloco">
-            <label class="campo-label">Data:</label>
-            <input type="date" value="${reg.data || ''}" onchange="atualizarCampoLicao('${item.id}', 'data', this.value, false)">
-          </div>
-          <div class="campo-bloco">
-            <label class="campo-label">Situação:</label>
-            <select onchange="atualizarCampoLicao('${item.id}', 'status', this.value, true)">
-              <option value="Pendente" ${st === "Pendente" ? "selected" : ""}>⚪ Pendente</option>
-              <option value="Aprovado" ${st === "Aprovado" ? "selected" : ""}>🟢 Aprovado</option>
-              <option value="Reprovado" ${st === "Reprovado" ? "selected" : ""}>🔴 Reprovado</option>
-              <option value="Repassar" ${st === "Repassar" ? "selected" : ""}>🟡 Repassar</option>
-            </select>
-          </div>
-          <div class="campo-bloco">
-            <label class="campo-label">Observação do Aluno:</label>
-            <textarea rows="2" placeholder="Escreva uma observação sobre esta lição..." onchange="atualizarCampoLicao('${item.id}', 'obs', this.value, false)">${reg.obs || ''}</textarea>
-          </div>
+          ${linhasHtml}
         `;
         box.appendChild(card);
       });
     }
+
 
     function atualizarDashboard() {
       const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs), tot = regs.length;
