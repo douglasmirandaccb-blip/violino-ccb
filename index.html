@@ -644,17 +644,18 @@
       document.getElementById("resumo-metodo").innerText = `🟢 ${aprovadosTotal} de ${todos.length} aprovados`;
       document.getElementById("btn-ant").disabled = pagIndex <= 0;
       document.getElementById("btn-prox").disabled = pagIndex >= paginasUnicas.length - 1;
-      itensDaPagina.forEach(item => {
-      const r = (db[alunoId] || {})[item.id], st = r ? r.status : "Pendente";
-      const d = document.createElement("div");
-      d.className = "licao-card status-" + st;
-      d.onclick = () => abrirModal(item);
-      d.innerHTML = <input type="checkbox" class="licao-checkbox" ${st === "Aprovado" ? "checked" : ""} onclick="toggleCheckDireto('${item.id}', event)"><div class="licao-info"><h4>${item.titulo}${r && r.voz && r.voz !== "N/A" ? " ["+r.voz+"]" : ""}</h4><p>Pág. ${item.pagina} • ${item.detalhe}${r && r.data ? " • "+r.data.split('-').reverse().join('/') : ""}</p>${r && r.obs ? 📝 "${r.obs}" : ""}</div><span class="status-pill">${st}</span>;
-      box.appendChild(d);
+           itensDaPagina.forEach(item => {
+        const r = (db[alunoId] || {})[item.id], st = r ? r.status : "Pendente";
+        const d = document.createElement("div");
+        d.className = "licao-card status-" + st;
+        d.onclick = () => abrirModal(item);
+        d.innerHTML = `<input type="checkbox" class="licao-checkbox" ${st === "Aprovado" ? "checked" : ""} onclick="toggleCheckDireto('${item.id}', event)"><div class="licao-info"><h4>${item.titulo}${r && r.voz && r.voz !== "N/A" ? " ["+r.voz+"]" : ""}</h4><p>Pág. ${item.pagina} • ${item.detalhe}${r && r.data ? " • "+r.data.split('-').reverse().join('/') : ""}</p>${r && r.obs ? `<div class="licao-obs-preview">📝 "${r.obs}"</div>` : ""}</div><span class="status-pill">${st}</span>`;
+        box.appendChild(d);
       });
-      }
-      function abrirModal(item) {
-            licaoSel = item; const r = (db[alunoId] || {})[item.id], met = document.getElementById("select-metodo").value;
+    }
+
+    function abrirModal(item) {
+      licaoSel = item; const r = (db[alunoId] || {})[item.id], met = document.getElementById("select-metodo").value;
       document.getElementById("modal-titulo").innerText = `${item.titulo} — Pág. ${item.pagina}`;
       document.getElementById("modal-subtitulo").innerText = item.detalhe;
       document.getElementById("box-voz-hino").style.display = met === "HINARIO_5" ? "block" : "none";
@@ -665,7 +666,9 @@
       document.getElementById("aval-obs").value = r ? r.obs : "";
       document.getElementById("modal-avaliacao").classList.add("open");
     }
+
     function fecharModal() { document.getElementById("modal-avaliacao").classList.remove("open"); }
+
     function salvarAvaliacao() {
       if (!db[alunoId]) db[alunoId] = {};
       const metNome = document.getElementById("select-metodo").options[document.getElementById("select-metodo").selectedIndex].text.split("—")[0].trim();
@@ -680,9 +683,10 @@
       localStorage.setItem("ccb_db", JSON.stringify(db));
       fecharModal(); renderizarLicoes();
     }
+
     function atualizarDashboard() {
       const regs = Object.values(db[alunoId] || {}), tot = regs.length, keys = ["postura","afinacao","arcada","dedilhado","divisao"];
-      const pct = tot ? keys.map(k => Math.round(regs.filter(r => r[k]).length / tot * 100)) :;
+      const pct = tot ? keys.map(k => Math.round(regs.filter(r => r[k]).length / tot * 100)) : new Array(5).fill(0);
       if (typeof Chart !== "undefined") {
         if (chart) chart.destroy();
         chart = new Chart(document.getElementById("graficoRadar"), {
@@ -698,7 +702,9 @@
       const apr = regs.filter(r => r.status === "Aprovado").length, rep = regs.filter(r => r.status === "Repassar").length;
       document.getElementById("stats-gerais").innerHTML = `<div class="stat-box"><strong>${tot}</strong><span>Avaliados</span></div><div class="stat-box"><strong>${apr}</strong><span>🟢 Aprovados</span></div><div class="stat-box"><strong>${rep}</strong><span>🟡 Repassar</span></div><div class="stat-box"><strong>${tot ? Math.round(apr/tot*100) : 0}%</strong><span>Aprovação</span></div>`;
     }
+
     function atualizarBPM(v) { document.getElementById("bpm-valor").innerText = v + " BPM"; if (metroOn) { toggleMetronomo(); toggleMetronomo(); } }
+
     function toggleMetronomo() {
       if (metroOn) { clearInterval(metroInt); metroOn = false; document.getElementById("btn-metronomo").innerText = "▶ Iniciar"; return; }
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -706,10 +712,12 @@
       const tick = () => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.05); };
       tick(); metroInt = setInterval(tick, 60000 / document.getElementById("bpm-slider").value);
     }
+
     function atualizarPreviaHistorico() {
       const regs = Object.values(db[alunoId] || {});
       document.getElementById("previa-historico").innerHTML = regs.length ? regs.map(r => `<div style="border-bottom:1px solid #e2e8f0;padding:0.5rem 0;font-size:0.82rem;"><strong>${r.metodo}</strong> • ${r.titulo} (Pág. ${r.pagina}) — <strong>${r.status}</strong><br><span style="color:#64748b;">${r.data.split('-').reverse().join('/')} | Obs: ${r.obs || '-'}</span></div>`).join("") : "<p style='font-size:0.85rem;color:#64748b;'>Nenhum registro ainda.</p>";
     }
+
     function exportarPDF() {
       const { jsPDF } = window.jspdf, doc = new jsPDF();
       const nome = alunos.find(a => a.id === alunoId).nome;
@@ -717,6 +725,7 @@
       doc.autoTable({ startY: 25, head: [["Data","Método","Lição/Pág.","Critérios","Status","Obs"]], body: Object.values(db[alunoId] || {}).map(r => [r.data.split('-').reverse().join('/'), r.metodo, `${r.titulo} (P.${r.pagina})`, ["postura","afinacao","arcada","dedilhado","divisao"].filter(k=>r[k]).join(", "), r.status, r.obs || "-"]), styles: { fontSize: 8 } });
       doc.save("Relatorio_Violino.pdf");
     }
+
     function exportarExcel() {
       const nome = alunos.find(a => a.id === alunoId).nome;
       const rows = Object.values(db[alunoId] || {}).map(r => ({ Aluno: nome, Data: r.data, Metodo: r.metodo, Licao: r.titulo, Pagina: r.pagina, Voz: r.voz, Postura: r.postura?"Sim":"Não", Afinacao: r.afinacao?"Sim":"Não", Arcada: r.arcada?"Sim":"Não", Dedilhado: r.dedilhado?"Sim":"Não", Divisao: r.divisao?"Sim":"Não", Status: r.status, Obs: r.obs }));
@@ -724,20 +733,25 @@
       XLSX.utils.book_append_sheet(wb, ws, "Avaliacoes");
       XLSX.writeFile(wb, "Planilha_Violino.xlsx");
     }
+
     function exportarBackup() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify({ alunos, db })], { type: "application/json" }));
       a.download = "Backup_CCB.json"; a.click();
     }
+
     function importarBackup(e) {
       const r = new FileReader();
       r.onload = ev => { const d = JSON.parse(ev.target.result); alunos = d.alunos; db = d.db; localStorage.setItem("ccb_alunos", JSON.stringify(alunos)); localStorage.setItem("ccb_db", JSON.stringify(db)); alunoId = alunos[0].id; init(); alert("Backup restaurado!"); };
       r.readAsText(e.target.files[0]);
     }
+
     window.onload = init;
   </script>
 </body>
 </html>
+
+     
   
 
 
