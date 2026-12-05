@@ -733,17 +733,18 @@
       }, 2000);
     }
 
-        async function exportarPDF() {
+          async function exportarPDF() {
       try {
         const a = alunos.find(x => x.id === alunoId);
         if (!a) return alert("Selecione um aluno primeiro.");
         const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs);
         if (!regs.length) return alert("Avalie pelo menos uma lição (Aprovado, Repassar, Reprovado ou Observação) antes de gerar o PDF.");
+        const base = "https://" + "cdnjs" + "about:sanitized";
         if (!window.jspdf) {
-          await carregarScript(["https:/", "https://cloudflare.com", "ajax", "libs", "jspdf", "2.5.1", "jspdf.umd.min.js"].join("/"));
+          await carregarScript(base + "jspdf/2.5.1/jspdf.umd.min.js");
         }
         if (!window.jspdf.jsPDF.API.autoTable) {
-          await carregarScript(["https:/", "https://cloudflare.com", "ajax", "libs", "jspdf-autotable", "3.8.2", "jspdf.plugin.autotable.min.js"].join("/"));
+          await carregarScript(base + "jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
         }
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
@@ -773,8 +774,9 @@
         if (!a) return alert("Selecione um aluno primeiro.");
         const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs);
         if (!regs.length) return alert("Avalie pelo menos uma lição (Aprovado, Repassar, Reprovado ou Observação) antes de gerar a planilha.");
+        const base = "https://" + "cdnjs" + "about:sanitized";
         if (typeof XLSX === "undefined") {
-          await carregarScript(["https:/", "https://cloudflare.com", "ajax", "libs", "xlsx", "0.18.5", "xlsx.full.min.js"].join("/"));
+          await carregarScript(base + "xlsx/0.18.5/xlsx.full.min.js");
         }
         const rows = regs.map(r => ({
           Aluno: a.nome,
@@ -801,6 +803,8 @@
       } catch (erro) {
         alert("Erro ao gerar Excel: " + erro.message);
       }
+    }
+
     }
         function exportarBackup() {
       const dados = {
