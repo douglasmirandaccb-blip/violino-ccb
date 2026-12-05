@@ -9,359 +9,68 @@
   <script src="https://cloudflare.com"></script>
   <script src="https://cloudflare.com"></script>
   <style>
-    :root {
-      --primaria: #1e3a5f;
-      --primaria-clara: #eef2f6;
-      --fundo: #f8fafc;
-      --superficie: #ffffff;
-      --borda: #e2e8f0;
-      --texto: #0f172a;
-      --texto-suave: #64748b;
-      --verde: #10b981;
-      --amarelo: #f59e0b;
-      --vermelho: #ef4444;
-    }
-
+    :root { --primaria: #1e3a5f; --suave: #eef2f6; --fundo: #f8fafc; --branco: #ffffff; --borda: #e2e8f0; --texto: #0f172a; --cinza: #64748b; --verde: #10b981; --amarelo: #f59e0b; --vermelho: #ef4444; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { font-size: 16px; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--fundo);
-      color: var(--texto);
-      line-height: 1.5;
-      min-height: 100dvh;
-      overflow-x: hidden;
-    }
-
-    .app-container {
-      width: 100%;
-      max-width: 600px;
-      margin: 0 auto;
-      padding: 1rem 1rem 5.5rem 1rem;
-    }
-
-    /* Cabeçalho Clean */
-    .app-header {
-      background: var(--superficie);
-      border: 1px solid var(--borda);
-      border-radius: 14px;
-      padding: 1rem;
-      margin-bottom: 1rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-    }
-
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.75rem;
-    }
-
-    .header-top h1 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--primaria);
-    }
-
-    .badge-instrumento {
-      background: var(--primaria-clara);
-      color: var(--primaria);
-      padding: 0.25rem 0.75rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-
-    .aluno-bar {
-      display: flex;
-      gap: 0.5rem;
-    }
-
-    select, input[type="text"], input[type="date"], textarea {
-      width: 100%;
-      padding: 0.65rem 0.75rem;
-      border: 1px solid var(--borda);
-      border-radius: 10px;
-      font-size: 0.95rem;
-      color: var(--texto);
-      background: var(--superficie);
-      outline: none;
-    }
-
-    select:focus, input:focus, textarea:focus {
-      border-color: var(--primaria);
-    }
-
-    .btn-icon {
-      border: none;
-      width: 2.6rem;
-      flex-shrink: 0;
-      border-radius: 10px;
-      font-size: 1.1rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--fundo); color: var(--texto); line-height: 1.5; overflow-x: hidden; }
+    .app-container { width: 100%; max-width: 640px; margin: 0 auto; padding: 1rem 1rem 5.5rem 1rem; }
+    .app-header, .card { background: var(--branco); border: 1px solid var(--borda); border-radius: 14px; padding: 1rem; margin-bottom: 1rem; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+    .header-top h1 { font-size: 1.15rem; color: var(--primaria); }
+    .badge { background: var(--suave); color: var(--primaria); padding: 0.2rem 0.7rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .aluno-bar { display: flex; gap: 0.4rem; align-items: center; }
+    select, input[type="text"], input[type="tel"], input[type="date"], textarea { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--borda); border-radius: 10px; font-size: 0.92rem; color: var(--texto); background: var(--branco); outline: none; }
+    select:focus, input:focus, textarea:focus { border-color: var(--primaria); }
+    .btn-icon { border: none; height: 2.5rem; padding: 0 0.75rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; flex-shrink: 0; }
     .btn-add { background: var(--primaria); color: #fff; }
-    .btn-del { background: #fee2e2; color: var(--vermelho); }
-
-    /* Cartões e Controles */
+    .btn-edit { background: var(--suave); color: var(--primaria); }
+    .btn-whats { background: #25d366; color: #fff; }
+    .btn-whats.disabled { background: #cbd5e1; pointer-events: none; }
+    .aluno-detalhe-strip { margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--borda); font-size: 0.8rem; color: var(--cinza); display: flex; flex-wrap: wrap; gap: 0.65rem; }
     .tab-section { display: none; }
     .tab-section.active { display: block; }
-
-    .card {
-      background: var(--superficie);
-      border: 1px solid var(--borda);
-      border-radius: 14px;
-      padding: 1rem;
-      margin-bottom: 1rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-    }
-
-    .label-titulo {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--texto-suave);
-      margin-bottom: 0.4rem;
-    }
-
-    .input-busca {
-      margin-top: 0.6rem;
-      background: var(--fundo);
-    }
-
-    /* Filtros sem barra de rolagem */
-    .filtros-status {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      margin-top: 0.75rem;
-    }
-
-    .filtro-btn {
-      padding: 0.35rem 0.75rem;
-      border: 1px solid var(--borda);
-      background: var(--superficie);
-      color: var(--texto-suave);
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .filtro-btn.active {
-      background: var(--primaria);
-      color: #fff;
-      border-color: var(--primaria);
-    }
-
-    /* Navegação de 1 Página por Vez */
-    .paginacao-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--superficie);
-      border: 1px solid var(--borda);
-      border-radius: 12px;
-      padding: 0.6rem 0.85rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .btn-pag {
-      background: var(--primaria-clara);
-      color: var(--primaria);
-      border: none;
-      padding: 0.45rem 0.85rem;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-pag:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .pag-info {
-      text-align: center;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--texto);
-    }
-
-    .pag-info small {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 400;
-      color: var(--texto-suave);
-    }
-
-    /* Card da Lição com Checkbox */
-    .licao-card {
-      background: var(--superficie);
-      border: 1px solid var(--borda);
-      border-left: 4px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 0.9rem;
-      margin-bottom: 0.65rem;
-      display: flex;
-      align-items: flex-start;
-      gap: 0.75rem;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-
-    .licao-card:hover { background: #f8fafc; }
+    .label-titulo { display: block; font-size: 0.82rem; font-weight: 600; color: var(--cinza); margin-bottom: 0.35rem; }
+    .filtros-status { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+    .filtro-btn { padding: 0.35rem 0.75rem; border: 1px solid var(--borda); background: var(--branco); color: var(--cinza); border-radius: 999px; font-size: 0.8rem; font-weight: 500; cursor: pointer; }
+    .filtro-btn.active { background: var(--primaria); color: #fff; border-color: var(--primaria); }
+    .paginacao-bar { display: flex; justify-content: space-between; align-items: center; background: var(--branco); border: 1px solid var(--borda); border-radius: 12px; padding: 0.6rem 0.85rem; margin-bottom: 0.85rem; }
+    .btn-pag { background: var(--suave); color: var(--primaria); border: none; padding: 0.45rem 0.85rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+    .btn-pag:disabled { opacity: 0.4; cursor: not-allowed; }
+    .pag-info { text-align: center; font-size: 0.85rem; font-weight: 600; }
+    .pag-info small { display: block; font-size: 0.75rem; font-weight: 400; color: var(--cinza); }
+    .licao-card { background: var(--branco); border: 1px solid var(--borda); border-left: 4px solid #cbd5e1; border-radius: 12px; padding: 1rem; margin-bottom: 0.85rem; }
     .licao-card.status-Aprovado { border-left-color: var(--verde); }
     .licao-card.status-Repassar { border-left-color: var(--amarelo); }
     .licao-card.status-Reprovado { border-left-color: var(--vermelho); }
-
-    .licao-checkbox {
-      width: 1.25rem;
-      height: 1.25rem;
-      margin-top: 0.15rem;
-      accent-color: var(--verde);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .licao-info { flex: 1; }
-    .licao-info h4 { font-size: 0.98rem; font-weight: 600; color: var(--texto); }
-    .licao-info p { font-size: 0.82rem; color: var(--texto-suave); margin-top: 0.15rem; }
-
-    .licao-obs-preview {
-      font-size: 0.8rem;
-      color: var(--primaria);
-      background: var(--primaria-clara);
-      padding: 0.3rem 0.55rem;
-      border-radius: 6px;
-      margin-top: 0.45rem;
-    }
-
-    .status-pill {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 0.25rem 0.6rem;
-      border-radius: 999px;
-      background: var(--fundo);
-      border: 1px solid var(--borda);
-      white-space: nowrap;
-    }
-
-    /* Dashboard & Relatórios */
+    .licao-topo { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.75rem; }
+    .licao-checkbox { width: 1.25rem; height: 1.25rem; accent-color: var(--verde); cursor: pointer; flex-shrink: 0; }
+    .licao-titulo { font-size: 0.98rem; font-weight: 700; color: var(--texto); flex: 1; }
+    .licao-sub { font-size: 0.78rem; color: var(--cinza); }
+    .campo-bloco { margin-bottom: 0.65rem; }
+    .campo-bloco:last-child { margin-bottom: 0; }
+    .campo-label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--cinza); margin-bottom: 0.25rem; }
+    .pilares-row { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.7rem; }
+    .pilar-tag { font-size: 0.74rem; padding: 0.25rem 0.55rem; border-radius: 6px; border: 1px solid var(--borda); background: var(--fundo); color: var(--cinza); cursor: pointer; }
+    .pilar-tag.ok { background: #d1fae5; border-color: var(--verde); color: #065f46; font-weight: 600; }
     .chart-box { position: relative; height: 260px; margin-top: 0.75rem; }
-    .diag-item { font-size: 0.88rem; margin-bottom: 0.5rem; }
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.6rem; margin-top: 0.75rem; }
     .stat-box { background: var(--fundo); padding: 0.85rem; border-radius: 10px; text-align: center; }
     .stat-box strong { display: block; font-size: 1.25rem; color: var(--primaria); }
-    .stat-box span { font-size: 0.78rem; color: var(--texto-suave); }
-
+    .stat-box span { font-size: 0.78rem; color: var(--cinza); }
     .export-buttons { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.85rem; }
     .btn-export { padding: 0.75rem; border: none; border-radius: 10px; color: #fff; font-weight: 600; font-size: 0.92rem; cursor: pointer; }
     .btn-pdf { background: #dc2626; }
     .btn-excel { background: #059669; }
-
-    .metronomo-controles { display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; }
-    .btn-metro { background: var(--primaria); color: #fff; border: none; padding: 0.45rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .backup-row { display: flex; gap: 0.6rem; margin-top: 0.75rem; }
-    .btn-sec { flex: 1; text-align: center; background: var(--primaria-clara); color: var(--primaria); border: none; padding: 0.65rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-
-    /* Navegação Inferior Fixa e Responsiva */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 600px;
-      background: var(--superficie);
-      border-top: 1px solid var(--borda);
-      display: flex;
-      padding: 0.5rem 0;
-      z-index: 50;
-    }
-
-    .nav-item {
-      flex: 1;
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      color: var(--texto-suave);
-      cursor: pointer;
-      gap: 0.15rem;
-    }
-
-    .nav-item span { font-size: 1.2rem; }
-    .nav-item small { font-size: 0.75rem; font-weight: 600; }
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 640px; background: var(--branco); border-top: 1px solid var(--borda); display: flex; padding: 0.5rem 0; z-index: 50; }
+    .nav-item { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; color: var(--cinza); cursor: pointer; gap: 0.15rem; }
     .nav-item.active { color: var(--primaria); }
-
-    /* Modal de Avaliação */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      justify-content: center;
-      align-items: flex-end;
-      z-index: 100;
-    }
-
+    .nav-item small { font-size: 0.75rem; font-weight: 600; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); justify-content: center; align-items: center; padding: 1rem; z-index: 100; }
     .modal-overlay.open { display: flex; }
-
-    .modal-box {
-      background: var(--superficie);
-      width: 100%;
-      max-width: 600px;
-      border-top-left-radius: 20px;
-      border-top-right-radius: 20px;
-      padding: 1.25rem;
-      max-height: 90dvh;
-      overflow-y: auto;
-    }
-
-    .modal-header { display: flex; justify-content: space-between; align-items: center; }
+    .modal-box { background: var(--branco); width: 100%; max-width: 500px; border-radius: 16px; padding: 1.25rem; max-height: 90dvh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
     .btn-fechar { background: var(--fundo); border: 1px solid var(--borda); width: 2rem; height: 2rem; border-radius: 50%; font-weight: bold; cursor: pointer; }
-    .modal-sub { font-size: 0.85rem; color: var(--texto-suave); margin-bottom: 0.9rem; }
-    .form-row { display: flex; gap: 0.6rem; }
-    .form-group { margin-bottom: 0.85rem; }
-    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.3rem; }
-
-    .checklist-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-      background: var(--fundo);
-      padding: 0.75rem;
-      border-radius: 10px;
-    }
-
-    .check-item {
-      display: flex !important;
-      align-items: center;
-      gap: 0.6rem;
-      font-weight: 400 !important;
-      margin: 0 !important;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-
-    .btn-salvar {
-      width: 100%;
-      padding: 0.8rem;
-      background: var(--primaria);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .btn-salvar { width: 100%; padding: 0.8rem; background: var(--primaria); color: #fff; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 0.5rem; }
   </style>
 </head>
 <body>
@@ -369,35 +78,36 @@
     <header class="app-header">
       <div class="header-top">
         <h1>🎻 Gestão Musical CCB</h1>
-        <span class="badge-instrumento">Violino</span>
+        <span class="badge">Violino</span>
       </div>
       <div class="aluno-bar">
         <select id="select-aluno" onchange="trocarAluno()"></select>
-        <button class="btn-icon btn-add" onclick="adicionarNovoAluno()" title="Novo Aluno">+</button>
-        <button class="btn-icon btn-del" onclick="removerAluno()" title="Excluir Aluno">🗑</button>
+        <a id="link-whatsapp" href="#" target="_blank" class="btn-icon btn-whats disabled" title="Chamar no WhatsApp">💬 WhatsApp</a>
+        <button class="btn-icon btn-edit" onclick="abrirModalAluno(true)" title="Editar Ficha">✏️</button>
+        <button class="btn-icon btn-add" onclick="abrirModalAluno(false)" title="Novo Aluno">+ Novo</button>
       </div>
+      <div id="aluno-resumo-info" class="aluno-detalhe-strip"></div>
     </header>
 
     <main>
       <section id="tab-licoes" class="tab-section active">
         <div class="card">
-          <label class="label-titulo">Método ou Hinário:</label>
+          <label class="label-titulo">Selecione o Método:</label>
           <select id="select-metodo" onchange="mudarMetodo()">
-            <option value="MSA">MSA — Método Simplificado (16 Fases)</option>
-            <option value="VIOLINO_CCB">Método para Violino CCB (Schmoll)</option>
-            <option value="HINARIO_5">Hinário nº 5 (480 Hinos + 6 Coros)</option>
-            <option value="LAOUREUX">N. Laoureux — Violino (Vol. 1 e 3)</option>
-            <option value="HANS_SITT">Hans Sitt — 100 Estudos (Op. 32)</option>
-            <option value="SUZUKI">Método Suzuki (Vol. 1 a 3)</option>
-            <option value="SCHRADIECK">H. Schradieck — Técnica</option>
+            <option value="MSA">MSA — Método Simplificado de Aprendizagem Musical</option>
+            <option value="VIOLINO_CCB">Método para Violino CCB</option>
+            <option value="LAOUREUX_1">N. Laoureux — Volume 1</option>
+            <option value="LAOUREUX_3">N. Laoureux — Volume 3</option>
+            <option value="HANS_SITT_1">Hans Sitt — Book 1 (Op. 32)</option>
+            <option value="HINARIO_5">Hinário nº 5 (480 Hinos)</option>
           </select>
-          <input type="text" id="input-busca" class="input-busca" placeholder="🔍 Buscar número, lição ou página..." onkeyup="buscarLicao()">
+          <input type="text" id="input-busca" style="margin-top:0.6rem; background:var(--fundo);" placeholder="🔍 Buscar página ou lição..." onkeyup="buscarLicao()">
           <div class="filtros-status">
             <button class="filtro-btn active" onclick="filtrarStatus('Todos', this)">Todos</button>
-            <button class="filtro-btn" onclick="filtrarStatus('Aprovado', this)">🟢 Aprovado</button>
-            <button class="filtro-btn" onclick="filtrarStatus('Repassar', this)">🟡 Repassar</button>
-            <button class="filtro-btn" onclick="filtrarStatus('Reprovado', this)">🔴 Reprovado</button>
             <button class="filtro-btn" onclick="filtrarStatus('Pendente', this)">⚪ Pendente</button>
+            <button class="filtro-btn" onclick="filtrarStatus('Aprovado', this)">🟢 Aprovado</button>
+            <button class="filtro-btn" onclick="filtrarStatus('Reprovado', this)">🔴 Reprovado</button>
+            <button class="filtro-btn" onclick="filtrarStatus('Repassar', this)">🟡 Repassar</button>
           </div>
         </div>
 
@@ -405,7 +115,7 @@
           <button id="btn-ant" class="btn-pag" onclick="mudarPagina(-1)">◀ Anterior</button>
           <div class="pag-info">
             <span id="pag-texto">Página 1 de 1</span>
-            <small id="resumo-metodo">0 aprovados</small>
+            <small id="resumo-metodo">Exibindo de 5 em 5</small>
           </div>
           <button id="btn-prox" class="btn-pag" onclick="mudarPagina(1)">Próxima ▶</button>
         </div>
@@ -416,7 +126,7 @@
       <section id="tab-dashboard" class="tab-section">
         <div class="card">
           <h2>📊 Perfil Técnico do Violinista</h2>
-          <p style="font-size:0.82rem; color:var(--texto-suave);">Análise das lições avaliadas</p>
+          <p style="font-size:0.82rem; color:var(--cinza);">Análise das lições avaliadas</p>
           <div class="chart-box"><canvas id="graficoRadar"></canvas></div>
         </div>
         <div class="card">
@@ -438,21 +148,6 @@
           </div>
         </div>
         <div class="card">
-          <h3 style="font-size:1rem; color:var(--primaria);">⏱ Metrônomo de Aula</h3>
-          <input type="range" id="bpm-slider" min="40" max="160" value="72" style="width:100%; margin-top:0.5rem;" oninput="atualizarBPM(this.value)">
-          <div class="metronomo-controles">
-            <strong id="bpm-valor">72 BPM</strong>
-            <button id="btn-metronomo" class="btn-metro" onclick="toggleMetronomo()">▶ Iniciar</button>
-          </div>
-        </div>
-        <div class="card">
-          <h3 style="font-size:1rem; color:var(--primaria);">💾 Backup dos Dados</h3>
-          <div class="backup-row">
-            <button class="btn-sec" onclick="exportarBackup()">⬇ Salvar Backup</button>
-            <label class="btn-sec">⬆ Restaurar<input type="file" accept=".json" onchange="importarBackup(event)" hidden></label>
-          </div>
-        </div>
-        <div class="card">
           <h3 style="font-size:1rem; color:var(--primaria); margin-bottom:0.4rem;">Histórico Registrado</h3>
           <div id="previa-historico"></div>
         </div>
@@ -466,136 +161,188 @@
     </nav>
   </div>
 
-  <div id="modal-avaliacao" class="modal-overlay">
+  <!-- Modal Cadastro/Edição do Aluno -->
+  <div id="modal-aluno" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 id="modal-titulo">Lição</h3>
-        <button class="btn-fechar" onclick="fecharModal()">✕</button>
+        <h3 id="titulo-modal-aluno">Cadastrar Novo Aluno</h3>
+        <button class="btn-fechar" onclick="fecharModalAluno()">✕</button>
       </div>
-      <p id="modal-subtitulo" class="modal-sub">Detalhes</p>
-      <div class="form-row">
-        <div class="form-group" style="flex:1;"><label>Data:</label><input type="date" id="aval-data"></div>
-        <div class="form-group" style="flex:1;" id="box-voz-hino"><label>Voz:</label>
-          <select id="aval-voz">
-            <option value="Soprano Natural">Soprano (Natural)</option>
-            <option value="Soprano 8ª Acima">Soprano (8ª Acima)</option>
-            <option value="Contralto">Contralto</option>
-            <option value="N/A">Método (N/A)</option>
-          </select>
-        </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Nome Completo do Aluno *</label>
+        <input type="text" id="cad-nome" placeholder="Ex: João Gabriel Silva">
       </div>
-      <div class="form-group">
-        <label>Critérios Técnicos:</label>
-        <div class="checklist-grid">
-          <label class="check-item"><input type="checkbox" id="chk-postura"> Postura e Empunhadura</label>
-          <label class="check-item"><input type="checkbox" id="chk-afinacao"> Afinação e Fôrma de Mão</label>
-          <label class="check-item"><input type="checkbox" id="chk-arcada"> Arcada e Ponto de Contato</label>
-          <label class="check-item"><input type="checkbox" id="chk-dedilhado"> Dedilhado e Mudança de Posição</label>
-          <label class="check-item"><input type="checkbox" id="chk-divisao"> Divisão Rítmica e Solfejo</label>
-        </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Data de Nascimento</label>
+        <input type="date" id="cad-nasc">
       </div>
-      <div class="form-group">
-        <label>Situação:</label>
-        <select id="aval-status">
-          <option value="Aprovado">🟢 Aprovado</option>
-          <option value="Repassar">🟡 Repassar</option>
-          <option value="Reprovado">🔴 Reprovado</option>
-          <option value="Pendente">⚪ Pendente</option>
-        </select>
+      <div class="campo-bloco">
+        <label class="campo-label">Telefone / WhatsApp (com DDD)</label>
+        <input type="tel" id="cad-tel" placeholder="Ex: 11999998888">
       </div>
-      <div class="form-group">
-        <label>Observações:</label>
-        <textarea id="aval-obs" rows="3"></textarea>
+      <div class="campo-bloco">
+        <label class="campo-label">Nome dos Pais / Responsável (quando menor)</label>
+        <input type="text" id="cad-pais" placeholder="Ex: Marcos Silva e Ana Silva">
       </div>
-      <button class="btn-salvar" onclick="salvarAvaliacao()">💾 Salvar Avaliação</button>
+      <div class="campo-bloco">
+        <label class="campo-label">Contato dos Pais (WhatsApp / Telefone)</label>
+        <input type="tel" id="cad-tel-pais" placeholder="Ex: 11988887777">
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Endereço Completo</label>
+        <input type="text" id="cad-end" placeholder="Rua, número, bairro, cidade">
+      </div>
+      <button class="btn-salvar" onclick="salvarAluno()">💾 Salvar Ficha do Aluno</button>
+      <button id="btn-excluir-aluno" onclick="excluirAlunoAtual()" style="width:100%; margin-top:0.5rem; padding:0.6rem; background:none; border:1px solid #fecaca; color:var(--vermelho); border-radius:10px; font-size:0.85rem; cursor:pointer;">🗑 Excluir este Aluno</button>
     </div>
   </div>
 
   <script>
     const CATALOGO_METODOS = {
       MSA: [
-        { id: "MSA_F01", titulo: "Fase 1 — Propriedades do Som e Pauta", pagina: 13, detalhe: "Exercícios 1 a 4" },
-        { id: "MSA_F02", titulo: "Fase 2 — Figuras Musicais e Compasso", pagina: 21, detalhe: "Exercícios 5 a 12" },
-        { id: "MSA_F03", titulo: "Fase 3 — Endecagrama e Leitura", pagina: 31, detalhe: "Exercícios 13 a 22" },
-        { id: "MSA_F04", titulo: "Fase 4 — Ligadura e Ponto de Aumento", pagina: 41, detalhe: "Exercícios 23 a 35" },
-        { id: "MSA_F05", titulo: "Fase 5 — Tercinas e Semicolcheias", pagina: 52, detalhe: "Exercícios 36 a 48" },
-        { id: "MSA_F06", titulo: "Fase 6 — Escalas Maiores e Armadura", pagina: 64, detalhe: "Exercícios 49 a 60" },
-        { id: "MSA_F07", titulo: "Fase 7 — Intervalos e Dinâmica", pagina: 75, detalhe: "Exercícios 61 a 70" },
-        { id: "MSA_F08", titulo: "Fase 8 — Compassos Compostos (6/8, 9/8, 12/8)", pagina: 85, detalhe: "Exercícios 71 a 82" },
-        { id: "MSA_F09", titulo: "Fase 9 — Síncope e Contratempo", pagina: 96, detalhe: "Exercícios 83 a 90" },
-        { id: "MSA_F10", titulo: "Fase 10 — Quiálteras e Ornamentos", pagina: 106, detalhe: "Exercícios 91 a 96" },
-        { id: "MSA_F11", titulo: "Fase 11 — Andamentos e Metrônomo", pagina: 115, detalhe: "Exercícios 97 a 101" },
-        { id: "MSA_F12", titulo: "Fase 12 — Escalas Menores", pagina: 123, detalhe: "Exercícios 102 a 106" },
-        { id: "MSA_F13", titulo: "Fase 13 — Compassos Alternados", pagina: 132, detalhe: "Exercícios 107 a 109" },
-        { id: "MSA_F14", titulo: "Fase 14 — Modulação e Transporte", pagina: 140, detalhe: "Exercícios 110 a 111" },
-        { id: "MSA_F15", titulo: "Fase 15 — Sinais de Repetição e Abreviaturas", pagina: 148, detalhe: "Exercício 112" },
-        { id: "MSA_F16", titulo: "Fase 16 — Revisão Geral e Prática de Conjunto", pagina: 155, detalhe: "Exercício 113" }
+        { id: "MSA_F01", titulo: "Lição 1 — Propriedades do Som e Pauta", pagina: 13 },
+        { id: "MSA_F02", titulo: "Lição 2 — Figuras Musicais e Compasso", pagina: 21 },
+        { id: "MSA_F03", titulo: "Lição 3 — Endecagrama e Leitura", pagina: 31 },
+        { id: "MSA_F04", titulo: "Lição 4 — Ligadura e Ponto de Aumento", pagina: 41 },
+        { id: "MSA_F05", titulo: "Lição 5 — Tercinas e Semicolcheias", pagina: 52 },
+        { id: "MSA_F06", titulo: "Lição 6 — Escalas Maiores e Armadura", pagina: 64 },
+        { id: "MSA_F07", titulo: "Lição 7 — Intervalos e Dinâmica", pagina: 75 },
+        { id: "MSA_F08", titulo: "Lição 8 — Compassos Compostos", pagina: 85 },
+        { id: "MSA_F09", titulo: "Lição 9 — Síncope e Contratempo", pagina: 96 },
+        { id: "MSA_F10", titulo: "Lição 10 — Quiálteras e Ornamentos", pagina: 106 },
+        { id: "MSA_F11", titulo: "Lição 11 — Andamentos e Metrônomo", pagina: 115 },
+        { id: "MSA_F12", titulo: "Lição 12 — Escalas Menores", pagina: 123 },
+        { id: "MSA_F13", titulo: "Lição 13 — Compassos Alternados", pagina: 132 },
+        { id: "MSA_F14", titulo: "Lição 14 — Modulação e Transporte", pagina: 140 },
+        { id: "MSA_F15", titulo: "Lição 15 — Sinais de Repetição", pagina: 148 },
+        { id: "MSA_F16", titulo: "Lição 16 — Revisão Geral e Conjunto", pagina: 155 }
       ],
       VIOLINO_CCB: [],
-      LAOUREUX: [
-        { id: "LAO_P1_01", titulo: "Vol. 1 — Cordas Soltas e Divisão de Arco", pagina: 4, detalhe: "Talão, Meio e Ponta" },
-        { id: "LAO_P1_06", titulo: "Vol. 1 — Colocação do 1º, 2º e 3º Dedos", pagina: 9, detalhe: "Fôrma de Mão na 1ª Posição" },
-        { id: "LAO_P1_12", titulo: "Vol. 1 — Estudo do 4º Dedo", pagina: 14, detalhe: "Afinação do Dedo Mínimo" },
-        { id: "LAO_P1_20", titulo: "Vol. 1 — Mudança de Cordas e Ligaduras", pagina: 20, detalhe: "Legato e Punho Direito" },
-        { id: "LAO_P1_30", titulo: "Vol. 1 — Escalas e Arpejos em 1ª Posição", pagina: 28, detalhe: "Sustenidos e Bemóis" },
-        { id: "LAO_P3_01", titulo: "Vol. 3 — Estudo da 3ª Posição", pagina: 4, detalhe: "Mudança 1ª -> 3ª Posição" },
-        { id: "LAO_P3_15", titulo: "Vol. 3 — Estudo da 2ª e 4ª Posições", pagina: 18, detalhe: "Domínio Intermediário" }
+      LAOUREUX_1: [
+        { id: "L1_01", titulo: "Lição 1 — Cordas Soltas e Divisão de Arco", pagina: 4 },
+        { id: "L1_02", titulo: "Lição 2 — Colocação do 1º, 2º e 3º Dedos", pagina: 9 },
+        { id: "L1_03", titulo: "Lição 3 — Estudo do 4º Dedo", pagina: 14 },
+        { id: "L1_04", titulo: "Lição 4 — Mudança de Cordas e Ligaduras", pagina: 20 },
+        { id: "L1_05", titulo: "Lição 5 — Escalas e Arpejos em 1ª Posição", pagina: 28 },
+        { id: "L1_06", titulo: "Lição 6 — Golpes de Arco e Staccato", pagina: 34 }
       ],
-      HANS_SITT: [
-        { id: "SITT_01", titulo: "Estudos 1 a 10 — 1ª Posição", pagina: 3, detalhe: "Détaché e Sonoridade" },
-        { id: "SITT_11", titulo: "Estudos 11 a 20 — Dedilhado", pagina: 12, detalhe: "Agilidade 1ª Posição" },
-        { id: "SITT_21", titulo: "Estudos 21 a 30 — 3ª Posição", pagina: 22, detalhe: "Afinação na 3ª Posição" },
-        { id: "SITT_31", titulo: "Estudos 31 a 40 — Mudanças", pagina: 32, detalhe: "1ª, 2ª e 3ª Posições" }
+      LAOUREUX_3: [
+        { id: "L3_01", titulo: "Lição 1 — Estudo da 3ª Posição", pagina: 4 },
+        { id: "L3_02", titulo: "Lição 2 — Mudança 1ª para 3ª Posição", pagina: 10 },
+        { id: "L3_03", titulo: "Lição 3 — Estudo da 2ª Posição", pagina: 16 },
+        { id: "L3_04", titulo: "Lição 4 — Estudo da 4ª e 5ª Posições", pagina: 22 },
+        { id: "L3_05", titulo: "Lição 5 — Escalas em Duas Oitavas", pagina: 30 }
       ],
-      SUZUKI: [
-        { id: "SUZ_V1_01", titulo: "Vol. 1 — Variações Estrelinha", pagina: 6, detalhe: "Ritmo e 1ª Posição" },
-        { id: "SUZ_V1_08", titulo: "Vol. 1 — Allegro & Perpétuo Movimento", pagina: 14, detalhe: "Staccato e Agilidade" },
-        { id: "SUZ_V1_15", titulo: "Vol. 1 — Minuetos 1, 2 e 3 (Bach)", pagina: 22, detalhe: "Expressão e Ligaduras" },
-        { id: "SUZ_V2_01", titulo: "Vol. 2 — Coro de Judas Macabeus", pagina: 4, detalhe: "Arco Longo" },
-        { id: "SUZ_V2_08", titulo: "Vol. 2 — Bourrée (Handel)", pagina: 16, detalhe: "Articulação e 4º Dedo" },
-        { id: "SUZ_V3_01", titulo: "Vol. 3 — Gavotte e Humoresque", pagina: 6, detalhe: "3ª Posição e Vibrato" }
-      ],
-      SCHRADIECK: [
-        { id: "SCH_01", titulo: "Livro 1 — Exercício 1 (Corda Lá)", pagina: 2, detalhe: "Independência dos Dedos" },
-        { id: "SCH_02", titulo: "Livro 1 — Exercício 2 (Todas as Cordas)", pagina: 4, detalhe: "Fôrma de Mão" },
-        { id: "SCH_05", titulo: "Livro 1 — Exercício 5 (Mudanças)", pagina: 10, detalhe: "Precisão nos Shifts" }
+      HANS_SITT_1: [
+        { id: "HS1_01", titulo: "Estudo 1 — Cordas Soltas e Détaché", pagina: 3 },
+        { id: "HS1_02", titulo: "Estudo 2 — Fôrma de Mão (1ª Posição)", pagina: 5 },
+        { id: "HS1_03", titulo: "Estudo 3 — Ligaduras e Mudança de Corda", pagina: 8 },
+        { id: "HS1_04", titulo: "Estudo 4 — Agilidade do 4º Dedo", pagina: 12 },
+        { id: "HS1_05", titulo: "Estudo 5 — Sincopado e Golpes de Arco", pagina: 16 },
+        { id: "HS1_06", titulo: "Estudo 6 — Escalas e Arpejos (Book 1)", pagina: 20 }
       ],
       HINARIO_5: []
     };
 
     for (let i = 1; i <= 214; i++) {
       let pag = Math.ceil(i * 0.42) + 4;
-      let marco = "Estudo Regular";
-      if (i <= 20) marco = "Cordas Soltas e 1º Dedo";
-      else if (i === 113) { pag = 46; marco = "⭐ MARCO OFICIAL: Reunião de Jovens (1ª Pos.)"; }
-      else if (i > 113 && i < 162) marco = "Estudo da 3ª Posição";
-      else if (i === 162) { pag = 67; marco = "⭐ MARCO OFICIAL: Cultos Oficiais (1ª e 3ª Pos.)"; }
-      else if (i > 162) marco = "Posições Altas";
-      CATALOGO_METODOS.VIOLINO_CCB.push({ id: "VCCB_" + i, titulo: "Lição " + String(i).padStart(3, "0"), pagina: pag, detalhe: marco });
+      if (i === 113) pag = 46;
+      if (i === 162) pag = 67;
+      CATALOGO_METODOS.VIOLINO_CCB.push({ id: "VCCB_" + i, titulo: "Lição " + i, pagina: pag });
     }
-    for (let i = 1; i <= 480; i++) CATALOGO_METODOS.HINARIO_5.push({ id: "HINO_" + i, titulo: "Hino " + String(i).padStart(3, "0"), pagina: i, detalhe: "Hinário nº 5" });
-    for (let c = 1; c <= 6; c++) CATALOGO_METODOS.HINARIO_5.push({ id: "CORO_" + c, titulo: "Coro " + c, pagina: 480 + c, detalhe: "Coros Finais" });
+    for (let i = 1; i <= 480; i++) CATALOGO_METODOS.HINARIO_5.push({ id: "HINO_" + i, titulo: "Hino " + i, pagina: i });
 
-    let alunos = JSON.parse(localStorage.getItem("ccb_alunos")) || [{ id: "al_1", nome: "Aluno Exemplo (Iniciante)" }];
-    let alunoId = alunos[0].id;
-    let filtro = "Todos", pagIndex = 0, licaoSel = null, chart = null, metroInt = null, metroOn = false, audioCtx = null;
-    let db = JSON.parse(localStorage.getItem("ccb_db")) || {};
+    let alunos = JSON.parse(localStorage.getItem("ccb_alunos_v2")) || [{ id: "al_1", nome: "Aluno Exemplo", nasc: "", tel: "", pais: "", telPais: "", end: "" }];
+    let alunoId = alunos[0].id, editandoAluno = false, filtro = "Todos", pagIndex = 0, chart = null;
+    let db = JSON.parse(localStorage.getItem("ccb_db_v2")) || {};
 
     function init() {
       const s = document.getElementById("select-aluno");
       s.innerHTML = alunos.map(a => `<option value="${a.id}">${a.nome}</option>`).join("");
       s.value = alunoId;
+      atualizarCabecalhoAluno();
       renderizarLicoes();
     }
-    function trocarAluno() { alunoId = document.getElementById("select-aluno").value; renderizarLicoes(); atualizarDashboard(); atualizarPreviaHistorico(); }
-    function adicionarNovoAluno() {
-      const n = prompt("Nome do aluno:");
-      if (n && n.trim()) { alunoId = "al_" + Date.now(); alunos.push({ id: alunoId, nome: n.trim() }); localStorage.setItem("ccb_alunos", JSON.stringify(alunos)); init(); }
+
+    function atualizarCabecalhoAluno() {
+      const a = alunos.find(x => x.id === alunoId) || alunos[0];
+      const numLimpo = (a.tel || a.telPais || "").replace(/\D/g, "");
+      const link = document.getElementById("link-whatsapp");
+      if (numLimpo.length >= 10) {
+        link.href = `https://wa.me{numLimpo}?text=${encodeURIComponent("Olá! Paz de Deus. Segue o acompanhamento das aulas de violino de " + a.nome + ":")}`;
+        link.classList.remove("disabled");
+      } else {
+        link.href = "#";
+        link.classList.add("disabled");
+      }
+      const info = [];
+      if (a.nasc) info.push("🎂 Nasc: " + a.nasc.split("-").reverse().join("/"));
+      if (a.tel) info.push("📱 Tel: " + a.tel);
+      if (a.pais) info.push("👨‍👩‍👦 Pais: " + a.pais + (a.telPais ? " (" + a.telPais + ")" : ""));
+      if (a.end) info.push("📍 " + a.end);
+      document.getElementById("aluno-resumo-info").innerHTML = info.length ? info.map(i => `<span>${i}</span>`).join("") : "<span>Toque em ✏️ para completar a ficha do aluno (WhatsApp, pais e endereço).</span>";
     }
-    function removerAluno() {
-      if (alunos.length <= 1) return alert("Mantenha ao menos um aluno.");
-      if (confirm("Remover aluno?")) { alunos = alunos.filter(a => a.id !== alunoId); delete db[alunoId]; localStorage.setItem("ccb_alunos", JSON.stringify(alunos)); localStorage.setItem("ccb_db", JSON.stringify(db)); alunoId = alunos[0].id; init(); }
+
+    function trocarAluno() { alunoId = document.getElementById("select-aluno").value; atualizarCabecalhoAluno(); renderizarLicoes(); atualizarDashboard(); atualizarPreviaHistorico(); }
+
+    function abrirModalAluno(editar) {
+      editandoAluno = editar;
+      const a = editar ? alunos.find(x => x.id === alunoId) : { nome: "", nasc: "", tel: "", pais: "", telPais: "", end: "" };
+      document.getElementById("titulo-modal-aluno").innerText = editar ? "Editar Ficha do Aluno" : "Cadastrar Novo Aluno";
+      document.getElementById("cad-nome").value = a.nome || "";
+      document.getElementById("cad-nasc").value = a.nasc || "";
+      document.getElementById("cad-tel").value = a.tel || "";
+      document.getElementById("cad-pais").value = a.pais || "";
+      document.getElementById("cad-tel-pais").value = a.telPais || "";
+      document.getElementById("cad-end").value = a.end || "";
+      document.getElementById("btn-excluir-aluno").style.display = editar ? "block" : "none";
+      document.getElementById("modal-aluno").classList.add("open");
     }
+
+    function fecharModalAluno() { document.getElementById("modal-aluno").classList.remove("open"); }
+
+    function salvarAluno() {
+      const nome = document.getElementById("cad-nome").value.trim();
+      if (!nome) return alert("Informe o nome do aluno.");
+      const dados = {
+        id: editandoAluno ? alunoId : "al_" + Date.now(),
+        nome,
+        nasc: document.getElementById("cad-nasc").value,
+        tel: document.getElementById("cad-tel").value.trim(),
+        pais: document.getElementById("cad-pais").value.trim(),
+        telPais: document.getElementById("cad-tel-pais").value.trim(),
+        end: document.getElementById("cad-end").value.trim()
+      };
+      if (editandoAluno) {
+        const idx = alunos.findIndex(x => x.id === alunoId);
+        alunos[idx] = dados;
+      } else {
+        alunos.push(dados);
+        alunoId = dados.id;
+      }
+      localStorage.setItem("ccb_alunos_v2", JSON.stringify(alunos));
+      fecharModalAluno();
+      init();
+    }
+
+    function excluirAlunoAtual() {
+      if (alunos.length <= 1) return alert("Mantenha ao menos um aluno cadastrado.");
+      if (confirm("Deseja excluir este aluno e todo o histórico dele?")) {
+        alunos = alunos.filter(x => x.id !== alunoId);
+        delete db[alunoId];
+        localStorage.setItem("ccb_alunos_v2", JSON.stringify(alunos));
+        localStorage.setItem("ccb_db_v2", JSON.stringify(db));
+        alunoId = alunos[0].id;
+        fecharModalAluno();
+        init();
+      }
+    }
+
+    function mudarMetodo() { pagIndex = 0; renderizarLicoes(); }
+    function buscarLicao() { pagIndex = 0; renderizarLicoes(); }
+    function filtrarStatus(st, btn) { filtro = st; pagIndex = 0; document.querySelectorAll(".filtro-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); renderizarLicoes(); }
+    function mudarPagina(dir) { pagIndex += dir; renderizarLicoes(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+
     function mudarAba(id, btn) {
       document.querySelectorAll(".tab-section").forEach(e => e.classList.remove("active"));
       document.querySelectorAll(".nav-item").forEach(e => e.classList.remove("active"));
@@ -603,89 +350,114 @@
       if (id === "tab-dashboard") atualizarDashboard();
       if (id === "tab-relatorios") atualizarPreviaHistorico();
     }
-    function mudarMetodo() { pagIndex = 0; renderizarLicoes(); }
-    function buscarLicao() { pagIndex = 0; renderizarLicoes(); }
-    function filtrarStatus(st, btn) { filtro = st; pagIndex = 0; document.querySelectorAll(".filtro-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); renderizarLicoes(); }
-    function mudarPagina(dir) { pagIndex += dir; renderizarLicoes(); }
 
-    function toggleCheckDireto(itemId, e) {
-      e.stopPropagation();
+    function garantirRegistro(item) {
       if (!db[alunoId]) db[alunoId] = {};
+      if (!db[alunoId][item.id]) {
+        const metNome = document.getElementById("select-metodo").options[document.getElementById("select-metodo").selectedIndex].text.split("—")[0].trim();
+        db[alunoId][item.id] = {
+          metodo: metNome, titulo: item.titulo, pagina: item.pagina,
+          data: new Date().toISOString().split("T")[0], status: "Pendente", obs: "",
+          postura: false, afinacao: false, arcada: false, dedilhado: false, divisao: false
+        };
+      }
+      return db[alunoId][item.id];
+    }
+
+    function atualizarCampoLicao(itemId, campo, valor, reRender) {
       const met = document.getElementById("select-metodo").value;
       const item = CATALOGO_METODOS[met].find(x => x.id === itemId);
-      const metNome = document.getElementById("select-metodo").options[document.getElementById("select-metodo").selectedIndex].text.split("—")[0].trim();
-      const marcado = e.target.checked;
-      const atual = db[alunoId][itemId] || { metodo: metNome, titulo: item.titulo, pagina: item.pagina, voz: "N/A", data: new Date().toISOString().split('T')[0], postura: true, afinacao: true, arcada: true, dedilhado: true, divisao: true, obs: "" };
-      atual.status = marcado ? "Aprovado" : "Pendente";
-      atual.data = new Date().toISOString().split('T')[0];
-      db[alunoId][itemId] = atual;
-      localStorage.setItem("ccb_db", JSON.stringify(db));
+      const reg = garantirRegistro(item);
+      reg[campo] = valor;
+      if (campo === "check") {
+        reg.status = valor ? "Aprovado" : "Pendente";
+        if (valor) { reg.postura = true; reg.afinacao = true; reg.arcada = true; reg.dedilhado = true; reg.divisao = true; }
+      }
+      localStorage.setItem("ccb_db_v2", JSON.stringify(db));
+      if (reRender) renderizarLicoes();
+    }
+
+    function togglePilar(itemId, pilar) {
+      const met = document.getElementById("select-metodo").value;
+      const item = CATALOGO_METODOS[met].find(x => x.id === itemId);
+      const reg = garantirRegistro(item);
+      reg[pilar] = !reg[pilar];
+      localStorage.setItem("ccb_db_v2", JSON.stringify(db));
       renderizarLicoes();
     }
 
     function renderizarLicoes() {
-      const met = document.getElementById("select-metodo").value, busca = document.getElementById("input-busca").value.toLowerCase().trim(), box = document.getElementById("lista-licoes");
+      const met = document.getElementById("select-metodo").value;
+      const busca = document.getElementById("input-busca").value.toLowerCase().trim();
+      const box = document.getElementById("lista-licoes");
       box.innerHTML = "";
       const todos = CATALOGO_METODOS[met] || [];
       const aprovadosTotal = todos.filter(i => ((db[alunoId] || {})[i.id] || {}).status === "Aprovado").length;
+
       const filtrados = todos.filter(item => {
-        const r = (db[alunoId] || {})[item.id], st = r ? r.status : "Pendente";
+        const st = ((db[alunoId] || {})[item.id] || {}).status || "Pendente";
         if (filtro !== "Todos" && st !== filtro) return false;
         if (busca && !item.titulo.toLowerCase().includes(busca) && !String(item.pagina).includes(busca)) return false;
         return true;
       });
 
-      const paginasUnicas = [...new Set(filtrados.map(i => i.pagina))];
-      if (pagIndex >= paginasUnicas.length) pagIndex = Math.max(0, paginasUnicas.length - 1);
-      const pagAtual = paginasUnicas[pagIndex];
-      const itensDaPagina = pagAtual !== undefined ? filtrados.filter(i => i.pagina === pagAtual) : [];
+      const porPagina = 5;
+      const totalBlocos = Math.max(1, Math.ceil(filtrados.length / porPagina));
+      if (pagIndex >= totalBlocos) pagIndex = totalBlocos - 1;
+      const visiveis = filtrados.slice(pagIndex * porPagina, (pagIndex + 1) * porPagina);
 
-      document.getElementById("pag-texto").innerText = paginasUnicas.length ? `Página ${pagAtual} (${pagIndex + 1} de ${paginasUnicas.length})` : "Nenhum item";
-      document.getElementById("resumo-metodo").innerText = `🟢 ${aprovadosTotal} de ${todos.length} aprovados`;
+      document.getElementById("pag-texto").innerText = `Página ${pagIndex + 1} de ${totalBlocos}`;
+      document.getElementById("resumo-metodo").innerText = `Exibindo de 5 em 5 • 🟢 ${aprovadosTotal}/${todos.length} aprovados`;
       document.getElementById("btn-ant").disabled = pagIndex <= 0;
-      document.getElementById("btn-prox").disabled = pagIndex >= paginasUnicas.length - 1;
-           itensDaPagina.forEach(item => {
-        const r = (db[alunoId] || {})[item.id], st = r ? r.status : "Pendente";
-        const d = document.createElement("div");
-        d.className = "licao-card status-" + st;
-        d.onclick = () => abrirModal(item);
-        d.innerHTML = `<input type="checkbox" class="licao-checkbox" ${st === "Aprovado" ? "checked" : ""} onclick="toggleCheckDireto('${item.id}', event)"><div class="licao-info"><h4>${item.titulo}${r && r.voz && r.voz !== "N/A" ? " ["+r.voz+"]" : ""}</h4><p>Pág. ${item.pagina} • ${item.detalhe}${r && r.data ? " • "+r.data.split('-').reverse().join('/') : ""}</p>${r && r.obs ? `<div class="licao-obs-preview">📝 "${r.obs}"</div>` : ""}</div><span class="status-pill">${st}</span>`;
-        box.appendChild(d);
+      document.getElementById("btn-prox").disabled = pagIndex >= totalBlocos - 1;
+
+      if (!visiveis.length) {
+        box.innerHTML = `<div class="card" style="text-align:center; color:var(--cinza);">Nenhuma lição encontrada neste filtro.</div>`;
+        return;
+      }
+
+      visiveis.forEach(item => {
+        const reg = (db[alunoId] || {})[item.id] || { data: new Date().toISOString().split("T")[0], status: "Pendente", obs: "" };
+        const st = reg.status || "Pendente";
+        const card = document.createElement("div");
+        card.className = "licao-card status-" + st;
+        card.innerHTML = `
+          <div class="licao-topo">
+            <input type="checkbox" class="licao-checkbox" ${st === "Aprovado" ? "checked" : ""} onchange="atualizarCampoLicao('${item.id}', 'check', this.checked, true)">
+            <div class="licao-titulo">Pág. ${item.pagina} - ${item.titulo}</div>
+          </div>
+          <div class="pilares-row">
+            <span class="pilar-tag ${reg.postura ? 'ok' : ''}" onclick="togglePilar('${item.id}','postura')">Postura</span>
+            <span class="pilar-tag ${reg.afinacao ? 'ok' : ''}" onclick="togglePilar('${item.id}','afinacao')">Afinação</span>
+            <span class="pilar-tag ${reg.arcada ? 'ok' : ''}" onclick="togglePilar('${item.id}','arcada')">Arcada</span>
+            <span class="pilar-tag ${reg.dedilhado ? 'ok' : ''}" onclick="togglePilar('${item.id}','dedilhado')">Dedilhado</span>
+            <span class="pilar-tag ${reg.divisao ? 'ok' : ''}" onclick="togglePilar('${item.id}','divisao')">Divisão</span>
+          </div>
+          <div class="campo-bloco">
+            <label class="campo-label">Data:</label>
+            <input type="date" value="${reg.data || ''}" onchange="atualizarCampoLicao('${item.id}', 'data', this.value, false)">
+          </div>
+          <div class="campo-bloco">
+            <label class="campo-label">Situação:</label>
+            <select onchange="atualizarCampoLicao('${item.id}', 'status', this.value, true)">
+              <option value="Pendente" ${st === "Pendente" ? "selected" : ""}>⚪ Pendente</option>
+              <option value="Aprovado" ${st === "Aprovado" ? "selected" : ""}>🟢 Aprovado</option>
+              <option value="Reprovado" ${st === "Reprovado" ? "selected" : ""}>🔴 Reprovado</option>
+              <option value="Repassar" ${st === "Repassar" ? "selected" : ""}>🟡 Repassar</option>
+            </select>
+          </div>
+          <div class="campo-bloco">
+            <label class="campo-label">Observação do Aluno:</label>
+            <textarea rows="2" placeholder="Escreva uma observação sobre esta lição..." onchange="atualizarCampoLicao('${item.id}', 'obs', this.value, false)">${reg.obs || ''}</textarea>
+          </div>
+        `;
+        box.appendChild(card);
       });
     }
 
-    function abrirModal(item) {
-      licaoSel = item; const r = (db[alunoId] || {})[item.id], met = document.getElementById("select-metodo").value;
-      document.getElementById("modal-titulo").innerText = `${item.titulo} — Pág. ${item.pagina}`;
-      document.getElementById("modal-subtitulo").innerText = item.detalhe;
-      document.getElementById("box-voz-hino").style.display = met === "HINARIO_5" ? "block" : "none";
-      document.getElementById("aval-voz").value = r ? r.voz : (met === "HINARIO_5" ? "Soprano Natural" : "N/A");
-      document.getElementById("aval-data").value = r ? r.data : new Date().toISOString().split('T')[0];
-      ["postura","afinacao","arcada","dedilhado","divisao"].forEach(k => document.getElementById("chk-"+k).checked = r ? r[k] : false);
-      document.getElementById("aval-status").value = r ? r.status : "Aprovado";
-      document.getElementById("aval-obs").value = r ? r.obs : "";
-      document.getElementById("modal-avaliacao").classList.add("open");
-    }
-
-    function fecharModal() { document.getElementById("modal-avaliacao").classList.remove("open"); }
-
-    function salvarAvaliacao() {
-      if (!db[alunoId]) db[alunoId] = {};
-      const metNome = document.getElementById("select-metodo").options[document.getElementById("select-metodo").selectedIndex].text.split("—")[0].trim();
-      db[alunoId][licaoSel.id] = {
-        metodo: metNome, titulo: licaoSel.titulo, pagina: licaoSel.pagina,
-        voz: document.getElementById("aval-voz").value, data: document.getElementById("aval-data").value,
-        postura: document.getElementById("chk-postura").checked, afinacao: document.getElementById("chk-afinacao").checked,
-        arcada: document.getElementById("chk-arcada").checked, dedilhado: document.getElementById("chk-dedilhado").checked,
-        divisao: document.getElementById("chk-divisao").checked, status: document.getElementById("aval-status").value,
-        obs: document.getElementById("aval-obs").value.trim()
-      };
-      localStorage.setItem("ccb_db", JSON.stringify(db));
-      fecharModal(); renderizarLicoes();
-    }
-
     function atualizarDashboard() {
-      const regs = Object.values(db[alunoId] || {}), tot = regs.length, keys = ["postura","afinacao","arcada","dedilhado","divisao"];
+      const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs), tot = regs.length;
+      const keys = ["postura","afinacao","arcada","dedilhado","divisao"];
       const pct = tot ? keys.map(k => Math.round(regs.filter(r => r[k]).length / tot * 100)) : new Array(5).fill(0);
       if (typeof Chart !== "undefined") {
         if (chart) chart.destroy();
@@ -698,60 +470,35 @@
       const nomes = ["Postura/Empunhadura","Afinação","Arcada/Sonoridade","Dedilhado/Posição","Divisão/Solfejo"];
       const fortes = nomes.filter((_,i) => pct[i] >= 75).map(n => `${n} (${pct[nomes.indexOf(n)]}%)`);
       const melhorar = nomes.filter((_,i) => pct[i] < 75).map(n => `${n} (${pct[nomes.indexOf(n)]}%)`);
-      document.getElementById("texto-diagnostico").innerHTML = tot ? `<div class="diag-item">🟢 <strong>Fortes:</strong> ${fortes.join(", ") || "Em construção"}</div><div class="diag-item">🟡 <strong>Melhorar:</strong> ${melhorar.join(", ") || "Equilíbrio total!"}</div>` : "<p style='font-size:0.85rem;color:#64748b;'>Avalie lições para gerar diagnóstico.</p>";
+      document.getElementById("texto-diagnostico").innerHTML = tot ? `<p style="font-size:0.88rem; margin-bottom:0.4rem;">🟢 <strong>Pontos Fortes:</strong> ${fortes.join(", ") || "Em construção"}</p><p style="font-size:0.88rem;">🟡 <strong>Pontos a Melhorar:</strong> ${melhorar.join(", ") || "Equilíbrio técnico completo!"}</p>` : "<p style='font-size:0.85rem;color:var(--cinza);'>Avalie lições para gerar o diagnóstico.</p>";
       const apr = regs.filter(r => r.status === "Aprovado").length, rep = regs.filter(r => r.status === "Repassar").length;
       document.getElementById("stats-gerais").innerHTML = `<div class="stat-box"><strong>${tot}</strong><span>Avaliados</span></div><div class="stat-box"><strong>${apr}</strong><span>🟢 Aprovados</span></div><div class="stat-box"><strong>${rep}</strong><span>🟡 Repassar</span></div><div class="stat-box"><strong>${tot ? Math.round(apr/tot*100) : 0}%</strong><span>Aprovação</span></div>`;
     }
 
-    function atualizarBPM(v) { document.getElementById("bpm-valor").innerText = v + " BPM"; if (metroOn) { toggleMetronomo(); toggleMetronomo(); } }
-
-    function toggleMetronomo() {
-      if (metroOn) { clearInterval(metroInt); metroOn = false; document.getElementById("btn-metronomo").innerText = "▶ Iniciar"; return; }
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      metroOn = true; document.getElementById("btn-metronomo").innerText = "⏹ Parar";
-      const tick = () => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05); o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.05); };
-      tick(); metroInt = setInterval(tick, 60000 / document.getElementById("bpm-slider").value);
-    }
-
     function atualizarPreviaHistorico() {
-      const regs = Object.values(db[alunoId] || {});
-      document.getElementById("previa-historico").innerHTML = regs.length ? regs.map(r => `<div style="border-bottom:1px solid #e2e8f0;padding:0.5rem 0;font-size:0.82rem;"><strong>${r.metodo}</strong> • ${r.titulo} (Pág. ${r.pagina}) — <strong>${r.status}</strong><br><span style="color:#64748b;">${r.data.split('-').reverse().join('/')} | Obs: ${r.obs || '-'}</span></div>`).join("") : "<p style='font-size:0.85rem;color:#64748b;'>Nenhum registro ainda.</p>";
+      const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs);
+      document.getElementById("previa-historico").innerHTML = regs.length ? regs.map(r => `<div style="border-bottom:1px solid var(--borda);padding:0.55rem 0;font-size:0.84rem;"><strong>${r.metodo}</strong> • Pág. ${r.pagina} - ${r.titulo} — <strong>${r.status}</strong><br><span style="color:var(--cinza);">${r.data ? r.data.split('-').reverse().join('/') : ''} | Obs: ${r.obs || '-'}</span></div>`).join("") : "<p style='font-size:0.85rem;color:var(--cinza);'>Nenhum registro avaliado ainda.</p>";
     }
 
     function exportarPDF() {
       const { jsPDF } = window.jspdf, doc = new jsPDF();
-      const nome = alunos.find(a => a.id === alunoId).nome;
-      doc.text("Relatório Musical CCB (Violino) — " + nome, 14, 18);
-      doc.autoTable({ startY: 25, head: [["Data","Método","Lição/Pág.","Critérios","Status","Obs"]], body: Object.values(db[alunoId] || {}).map(r => [r.data.split('-').reverse().join('/'), r.metodo, `${r.titulo} (P.${r.pagina})`, ["postura","afinacao","arcada","dedilhado","divisao"].filter(k=>r[k]).join(", "), r.status, r.obs || "-"]), styles: { fontSize: 8 } });
-      doc.save("Relatorio_Violino.pdf");
+      const a = alunos.find(x => x.id === alunoId);
+      const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs);
+      doc.text("Relatório Musical CCB (Violino) — " + a.nome, 14, 18);
+      doc.autoTable({ startY: 25, head: [["Data","Método","Página / Lição","Critérios","Situação","Observação"]], body: regs.map(r => [r.data ? r.data.split('-').reverse().join('/') : '-', r.metodo, `Pág. ${r.pagina} - ${r.titulo}`, ["postura","afinacao","arcada","dedilhado","divisao"].filter(k=>r[k]).join(", "), r.status, r.obs || "-"]), styles: { fontSize: 8 } });
+      doc.save("Relatorio_" + a.nome.split(" ")[0] + ".pdf");
     }
 
     function exportarExcel() {
-      const nome = alunos.find(a => a.id === alunoId).nome;
-      const rows = Object.values(db[alunoId] || {}).map(r => ({ Aluno: nome, Data: r.data, Metodo: r.metodo, Licao: r.titulo, Pagina: r.pagina, Voz: r.voz, Postura: r.postura?"Sim":"Não", Afinacao: r.afinacao?"Sim":"Não", Arcada: r.arcada?"Sim":"Não", Dedilhado: r.dedilhado?"Sim":"Não", Divisao: r.divisao?"Sim":"Não", Status: r.status, Obs: r.obs }));
+      const a = alunos.find(x => x.id === alunoId);
+      const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs);
+      const rows = regs.map(r => ({ Aluno: a.nome, Data: r.data, Metodo: r.metodo, Pagina: r.pagina, Licao: r.titulo, Postura: r.postura?"Sim":"Não", Afinacao: r.afinacao?"Sim":"Não", Arcada: r.arcada?"Sim":"Não", Dedilhado: r.dedilhado?"Sim":"Não", Divisao: r.divisao?"Sim":"Não", Situacao: r.status, Observacao: r.obs }));
       const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Avaliacoes");
-      XLSX.writeFile(wb, "Planilha_Violino.xlsx");
-    }
-
-    function exportarBackup() {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([JSON.stringify({ alunos, db })], { type: "application/json" }));
-      a.download = "Backup_CCB.json"; a.click();
-    }
-
-    function importarBackup(e) {
-      const r = new FileReader();
-      r.onload = ev => { const d = JSON.parse(ev.target.result); alunos = d.alunos; db = d.db; localStorage.setItem("ccb_alunos", JSON.stringify(alunos)); localStorage.setItem("ccb_db", JSON.stringify(db)); alunoId = alunos[0].id; init(); alert("Backup restaurado!"); };
-      r.readAsText(e.target.files[0]);
+      XLSX.writeFile(wb, "Planilha_" + a.nome.split(" ")[0] + ".xlsx");
     }
 
     window.onload = init;
   </script>
 </body>
 </html>
-
-     
-  
-
-
