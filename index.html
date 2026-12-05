@@ -101,6 +101,7 @@
             <option value="HANS_SITT_1">Hans Sitt — Book 1 (Op. 32)</option>
             <option value="HINARIO_5">Hinário nº 5 (480 Hinos)</option>
           </select>
+         <button type="button" onclick="abrirModalLicao(null)" style="width:100%; margin-top:0.6rem; padding:0.55rem; background:var(--suave); color:var(--primaria); border:1px dashed var(--primaria); border-radius:10px; font-size:0.85rem; font-weight:600; cursor:pointer;">➕ Adicionar Nova Página / Lição Manualmente</button>
           <input type="text" id="input-busca" style="margin-top:0.6rem; background:var(--fundo);" placeholder="🔍 Buscar página ou lição..." onkeyup="buscarLicao()">
           <div class="filtros-status">
             <button class="filtro-btn active" onclick="filtrarStatus('Todos', this)">Todos</button>
@@ -196,6 +197,26 @@
       <button id="btn-excluir-aluno" onclick="excluirAlunoAtual()" style="width:100%; margin-top:0.5rem; padding:0.6rem; background:none; border:1px solid #fecaca; color:var(--vermelho); border-radius:10px; font-size:0.85rem; cursor:pointer;">🗑 Excluir este Aluno</button>
     </div>
   </div>
+    <!-- Modal Adicionar/Editar Página e Lição -->
+  <div id="modal-licao" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="titulo-modal-licao">Adicionar Página / Lição</h3>
+        <button class="btn-fechar" onclick="fecharModalLicao()">✕</button>
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Número da Página *</label>
+        <input type="text" id="edit-licao-pag" placeholder="Ex: 44">
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Nome da Lição / Estudo *</label>
+        <input type="text" id="edit-licao-titulo" placeholder="Ex: Lição 15 — Estudo de Escalas">
+      </div>
+      <button class="btn-salvar" onclick="salvarLicaoManual()">💾 Salvar Página / Lição</button>
+      <button id="btn-excluir-licao" onclick="excluirLicaoManual()" style="width:100%; margin-top:0.5rem; padding:0.6rem; background:none; border:1px solid #fecaca; color:var(--vermelho); border-radius:10px; font-size:0.85rem; cursor:pointer;">🗑 Excluir esta Lição</button>
+    </div>
+  </div>
+
 
   <script>
     const CATALOGO_METODOS = {
@@ -218,14 +239,46 @@
         { id: "MSA_F16", titulo: "Lição 16 — Revisão Geral e Conjunto", pagina: 155 }
       ],
       VIOLINO_CCB: [],
-      LAOUREUX_1: [
-        { id: "L1_01", titulo: "Lição 1 — Cordas Soltas e Divisão de Arco", pagina: 4 },
-        { id: "L1_02", titulo: "Lição 2 — Colocação do 1º, 2º e 3º Dedos", pagina: 9 },
-        { id: "L1_03", titulo: "Lição 3 — Estudo do 4º Dedo", pagina: 14 },
-        { id: "L1_04", titulo: "Lição 4 — Mudança de Cordas e Ligaduras", pagina: 20 },
-        { id: "L1_05", titulo: "Lição 5 — Escalas e Arpejos em 1ª Posição", pagina: 28 },
-        { id: "L1_06", titulo: "Lição 6 — Golpes de Arco e Staccato", pagina: 34 }
+          LAOUREUX_1: [
+        { id: "L1_P05", titulo: "Introdução: Postura Geral (Violino e Arco)", pagina: 5 },
+        { id: "L1_P07", titulo: "Primeira Parte — Cordas Soltas (Exercícios 1 a 8)", pagina: 7 },
+        { id: "L1_P08", titulo: "Cordas Soltas — Exercícios 9 a 17 (No Talão)", pagina: 8 },
+        { id: "L1_P09", titulo: "Arco Inteiro e Divisão — Exercícios 18 a 24", pagina: 9 },
+        { id: "L1_P10", titulo: "Velocidade do Arco — Exercícios 25 a 32", pagina: 10 },
+        { id: "L1_P11", titulo: "O Legato: Notas Ligadas (Exercícios 33 a 41)", pagina: 11 },
+        { id: "L1_P12", titulo: "A Mão Esquerda — 1º Dedo (Exercícios 1 a 6)", pagina: 12 },
+        { id: "L1_P13", titulo: "A Mão Esquerda — 2º e 3º Dedos (Exercícios 7 a 11)", pagina: 13 },
+        { id: "L1_P14", titulo: "A Mão Esquerda — 4º Dedo (Exercícios 12 a 14)", pagina: 14 },
+        { id: "L1_P15", titulo: "Os Intervalos: Segunda (Exercícios 1 a 5)", pagina: 15 },
+        { id: "L1_P16", titulo: "Segunda (Exercício 6) e Escala de Sol Maior (7 a 9)", pagina: 16 },
+        { id: "L1_P17", titulo: "Os Intervalos: Terça (Exercícios 1 a 4 e 1-2)", pagina: 17 },
+        { id: "L1_P18", titulo: "Escala de Ré Maior (Exercícios 3 e 4)", pagina: 18 },
+        { id: "L1_P19", titulo: "Os Intervalos: Quarta (Exercícios 1 e 2)", pagina: 19 },
+        { id: "L1_P20", titulo: "Quinta, Quinta Diminuta e Sexta", pagina: 20 },
+        { id: "L1_P21", titulo: "Sétima, Oitava e Revisão dos Intervalos (1 a 3)", pagina: 21 },
+        { id: "L1_P22", titulo: "Legato: Notas Ligadas em 2 Partes (Exercícios 1 e 2)", pagina: 22 },
+        { id: "L1_P23", titulo: "Legato: Dividir o Arco em 3 Partes (Exercício 3)", pagina: 23 },
+        { id: "L1_P24", titulo: "Estudo Melódico — Andante", pagina: 24 },
+        { id: "L1_P25", titulo: "Melodia (Andante) e Escala de Dó Maior", pagina: 25 },
+        { id: "L1_P26", titulo: "Golpes de Arco — Exercícios 1 a 3", pagina: 26 },
+        { id: "L1_P27", titulo: "Golpes de Arco — Exercícios 4 a 7", pagina: 27 },
+        { id: "L1_P28", titulo: "Golpes de Arco — Exercícios 8 a 11", pagina: 28 },
+        { id: "L1_P29", titulo: "Escalas (Dó, Sol, Ré Maior) e Flexibilidade do Pulso", pagina: 29 },
+        { id: "L1_P30", titulo: "Estudo 1 (Andante) e Escala de Lá Maior", pagina: 30 },
+        { id: "L1_P31", titulo: "Estudo 2 (Moderato)", pagina: 31 },
+        { id: "L1_P32", titulo: "Escala de Fá Maior e Andantino (Sostenuto)", pagina: 32 },
+        { id: "L1_P33", titulo: "Escala de Sol Maior, Mi Menor e Tema de Händel", pagina: 33 },
+        { id: "L1_P34", titulo: "Síncopes, Síncopes Interrompidas e Escala de Lá Maior", pagina: 34 },
+        { id: "L1_P35", titulo: "Estudo Melódico — Andantino (Lá Maior)", pagina: 35 },
+        { id: "L1_P36", titulo: "A Escala Cromática (1ª Posição)", pagina: 36 },
+        { id: "L1_P37", titulo: "O Martelé (Grands Détachés), Escala de Fá Maior e Ré Menor", pagina: 37 },
+        { id: "L1_P38", titulo: "Estudo 1 sobre o Grand Détaché (Moderato)", pagina: 38 },
+        { id: "L1_P39", titulo: "Estudo 2 — Grands Détachés (Moderato)", pagina: 39 },
+        { id: "L1_P40", titulo: "O Martelé (Escala de Ré Menor e Estudo Allegretto)", pagina: 40 },
+        { id: "L1_P42", titulo: "Golpe de Arco: Staccato (Allegretto)", pagina: 42 },
+        { id: "L1_P43", titulo: "Estudo Final — Staccato e Détaché (Allegretto)", pagina: 43 }
       ],
+
       LAOUREUX_3: [
         { id: "L3_01", titulo: "Lição 1 — Estudo da 3ª Posição", pagina: 4 },
         { id: "L3_02", titulo: "Lição 2 — Mudança 1ª para 3ª Posição", pagina: 10 },
@@ -255,6 +308,52 @@
     let alunos = JSON.parse(localStorage.getItem("ccb_alunos_v2")) || [{ id: "al_1", nome: "Aluno Exemplo", nasc: "", tel: "", pais: "", telPais: "", end: "" }];
     let alunoId = alunos[0].id, editandoAluno = false, filtro = "Todos", pagIndex = 0, chart = null;
     let db = JSON.parse(localStorage.getItem("ccb_db_v2")) || {};
+        let licaoEditandoId = null;
+    const catSalvo = JSON.parse(localStorage.getItem("ccb_catalogo_custom"));
+    if (catSalvo) Object.assign(CATALOGO_METODOS, catSalvo);
+
+    function salvarCatalogoLocal() {
+      localStorage.setItem("ccb_catalogo_custom", JSON.stringify(CATALOGO_METODOS));
+    }
+
+    function abrirModalLicao(itemId) {
+      licaoEditandoId = itemId;
+      const met = document.getElementById("select-metodo").value;
+      const item = itemId ? CATALOGO_METODOS[met].find(x => x.id === itemId) : { pagina: "", titulo: "" };
+      document.getElementById("titulo-modal-licao").innerText = itemId ? "Editar Página / Lição" : "Nova Página / Lição";
+      document.getElementById("edit-licao-pag").value = item.pagina || "";
+      document.getElementById("edit-licao-titulo").value = item.titulo || "";
+      document.getElementById("btn-excluir-licao").style.display = itemId ? "block" : "none";
+      document.getElementById("modal-licao").classList.add("open");
+    }
+
+    function fecharModalLicao() { document.getElementById("modal-licao").classList.remove("open"); }
+
+    function salvarLicaoManual() {
+      const pag = parseInt(document.getElementById("edit-licao-pag").value);
+      const titulo = document.getElementById("edit-licao-titulo").value.trim();
+      if (!pag || !titulo) return alert("Preencha o número da página e o nome da lição.");
+      const met = document.getElementById("select-metodo").value;
+      if (licaoEditandoId) {
+        const idx = CATALOGO_METODOS[met].findIndex(x => x.id === licaoEditandoId);
+        if (idx > -1) { CATALOGO_METODOS[met][idx].pagina = pag; CATALOGO_METODOS[met][idx].titulo = titulo; }
+      } else {
+        CATALOGO_METODOS[met].push({ id: met + "_" + Date.now(), titulo, pagina: pag });
+      }
+      CATALOGO_METODOS[met].sort((a, b) => a.pagina - b.pagina);
+      salvarCatalogoLocal();
+      fecharModalLicao();
+      renderizarLicoes();
+    }
+
+    function excluirLicaoManual() {
+      if (!confirm("Remover esta lição da lista do método?")) return;
+      const met = document.getElementById("select-metodo").value;
+      CATALOGO_METODOS[met] = CATALOGO_METODOS[met].filter(x => x.id !== licaoEditandoId);
+      salvarCatalogoLocal();
+      fecharModalLicao();
+      renderizarLicoes();
+    }
 
     function init() {
       const s = document.getElementById("select-aluno");
@@ -424,7 +523,9 @@
         card.innerHTML = `
           <div class="licao-topo">
             <input type="checkbox" class="licao-checkbox" ${st === "Aprovado" ? "checked" : ""} onchange="atualizarCampoLicao('${item.id}', 'check', this.checked, true)">
-            <div class="licao-titulo">Pág. ${item.pagina} - ${item.titulo}</div>
+             <div class="licao-titulo">Pág. ${item.pagina} - ${item.titulo}</div>
+            <button type="button" onclick="abrirModalLicao('${item.id}')" title="Editar página ou nome da lição" style="background:var(--suave); border:none; padding:0.3rem 0.55rem; border-radius:8px; cursor:pointer; font-size:0.8rem;">✏️</button>
+
           </div>
           <div class="pilares-row">
             <span class="pilar-tag ${reg.postura ? 'ok' : ''}" onclick="togglePilar('${item.id}','postura')">Postura</span>
