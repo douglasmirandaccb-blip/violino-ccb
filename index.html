@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gestão Musical CCB — Violino & MSA</title>
+  <title>4 Cordas — Gestão Musical (Violino, Viola e Violoncelo)</title>
   
    <style>
     :root {
@@ -112,10 +112,26 @@
 <body>
   <div class="app-container">
     <header class="app-header">
-      <div class="header-top">
-        <h1>🎻 Gestão Musical CCB</h1>
-        <span class="badge">Violino</span>
+           <div class="header-top" style="align-items: center; gap: 0.75rem;">
+        <div style="display: flex; align-items: center; gap: 0.65rem;">
+          <img src="logo-4cordas.png" alt="Logo 4 Cordas" style="height: 48px; width: auto; object-fit: contain; border-radius: 6px;" onerror="this.style.display='none'; document.getElementById('svg-4cordas').style.display='block';">
+          <svg id="svg-4cordas" style="display: none; height: 44px; width: 34px; flex-shrink: 0;" viewBox="0 0 40 52" fill="none" xmlns="http://w3.org">
+            <path d="M18 4V16C10 16 7 21 9 25C11 28 7 31 6 35C5 41 11 47 21 47" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M21 18C14 18 11 22 13 26C14 28 11 31 10 35C9 40 14 45 22 45" stroke="#b4945a" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M24 20C18 20 15 24 17 27C18 29 15 32 15 35C14 39 18 43 24 43" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="25" y1="3" x2="25" y2="44" stroke="#0f172a" stroke-width="1.3"/>
+            <line x1="28" y1="3" x2="28" y2="44" stroke="#b4945a" stroke-width="1.3"/>
+            <line x1="31" y1="3" x2="31" y2="44" stroke="#b4945a" stroke-width="1.3"/>
+            <line x1="34" y1="3" x2="34" y2="44" stroke="#0f172a" stroke-width="1.3"/>
+          </svg>
+          <div>
+            <h1 style="font-family: Georgia, serif; letter-spacing: 0.04em; line-height: 1.1; margin: 0;">4 CORDAS</h1>
+            <small style="display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; color: #b4945a; margin-top: 2px;">VIOLINO • VIOLA • VIOLONCELO</small>
+          </div>
+        </div>
+        <span class="badge">Gestão Musical</span>
       </div>
+
       <div class="aluno-bar">
         <select id="select-aluno" onchange="trocarAluno()"></select>
         <a id="link-whatsapp" href="#" target="_blank" class="btn-icon btn-whats disabled" title="Chamar no WhatsApp">💬 WhatsApp</a>
@@ -746,7 +762,8 @@
         }
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
-        doc.text("Relatório Musical CCB (Violino) — " + a.nome, 14, 18);
+               doc.text("4 CORDAS — Violino • Viola • Violoncelo | Aluno: " + a.nome, 14, 18);
+
         doc.autoTable({
           startY: 25,
           head: [["Data", "Método", "Página / Lição", "Critérios", "Situação", "Observação"]],
