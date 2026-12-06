@@ -834,7 +834,7 @@
         const urlChart = ["https", ":"].join("") + "//" + ["cdn", "jsdelivr", "net"].join(".") + "/npm/chart.js";
         await carregarScript(urlChart);
       }
-           if (chart) chart.destroy();
+      if (chart) chart.destroy();
       chart = new Chart(document.getElementById("graficoRadar"), {
         type: "bar",
         data: {
@@ -842,7 +842,9 @@
           datasets: [{
             label: "Nota Média (1 a 5)",
             data: medias.map(m => m.media),
-            backgroundColor: medias.map(m => m.media >= 4 ? "#b4945a" : (m.media > 0 ? "#18181b" : "#d6d1c7")),
+            backgroundColor: medias.map(m => m.media >= 4 ? "#16a34a" : (m.media > 0 ? "#4ade80" : "#d6d1c7")),
+            borderColor: medias.map(m => m.media >= 4 ? "#15803d" : (m.media > 0 ? "#16a34a" : "#cbd5e1")),
+            borderWidth: 1.5,
             borderRadius: 8,
             maxBarThickness: 48
           }]
@@ -872,6 +874,7 @@
         }
       });
 
+
       const comNota = medias.filter(m => m.qtd > 0);
       if (!comNota.length) {
         document.getElementById("texto-diagnostico").innerHTML = `<p style="font-size:0.86rem; color:var(--cinza);">Toque nos botões de fundamentos (Postura, Dedilhado, Arcada, Afinação, Ponto de Contato) nas lições e atribua notas de 1 a 5 para gerar o diagnóstico.</p>`;
@@ -891,49 +894,111 @@
       document.getElementById("texto-diagnostico").innerHTML = htmlDiag;
     }
 
-    async function exportarRelatorioTecnicoPDF() {
+        async function exportarRelatorioTecnicoPDF() {
       try {
         const a = alunos.find(x => x.id === alunoId);
         if (!a) return alert("Selecione um aluno primeiro.");
         const { regs, medias, mediaGeral } = calcularEstatisticasTecnicas();
         if (!regs.length) return alert("Avalie pelo menos uma lição com notas de 1 a 5 antes de baixar o relatório técnico.");
+        if (!chart) await atualizarDashboard();
+
         const base = ["https", ":"].join("") + "//" + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/";
         if (!window.jspdf) await carregarScript(base + "jspdf/2.5.1/jspdf.umd.min.js");
         if (!window.jspdf.jsPDF.API.autoTable) await carregarScript(base + "jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
 
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
-        doc.setFontSize(15);
-        doc.text("4 CORDAS — Relatório Técnico de Desempenho", 14, 18);
+        const apr = regs.filter(r => r.status === "Aprovado").length;
+        const rep = regs.filter(r => r.status === "Repassar").length;
+
+        doc.setFillColor(24, 24, 27);
+        doc.rect(0, 0, 210, 24, "F");
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(14);
+        doc.text("4 CORDAS — Relatório Técnico de Desempenho", 14, 11);
+        doc.setFontSize(9);
+        doc.setTextColor(180, 148, 90);
+        doc.text("VIOLINO • VIOLA DE ARCO • VIOLONCELO", 14, 18);
+
+        doc.setTextColor(24, 24, 27);
         doc.setFontSize(10);
-        doc.text(`Aluno: ${a.nome}   |   Média Geral: ${mediaGeral.toFixed(1)} / 5.0   |   Data: ${new Date().toLocaleDateString("pt-BR")}`, 14, 25);
+        doc.text(`Aluno: ${a.nome}`, 14, 32);
+        doc.text(`Data da Emissão: ${new Date().toLocaleDateString("pt-BR")}`, 140, 32);
+        const detalhes = [];
+        if (a.nasc) detalhes.push("Nasc.: " + a.nasc.split("-").reverse().join("/"));
+        if (a.tel) detalhes.push("Tel.: " + a.tel);
+        if (a.pais) detalhes.push("Responsável: " + a.pais);
+        if (detalhes.length) {
+          doc.setFontSize(8.5);
+          doc.setTextColor(100, 100, 100);
+          doc.text(detalhes.join("  |  "), 14, 38);
+        }
+
+        doc.setDrawColor(214, 209, 199);
+        doc.setFillColor(250, 249, 246);
+        doc.roundedRect(14, 42, 182, 14, 2, 2, "FD");
+        doc.setTextColor(24, 24, 27);
+        doc.setFontSize(9.5);
+        doc.text(`Lições Avaliadas: ${regs.length}     |     Aprovadas: ${apr}     |     Em Revisão: ${rep}     |     Média Geral: ${mediaGeral.toFixed(1)} / 5.0`, 18, 51);
+
+        const canvas = document.getElementById("graficoRadar");
+        let yCursor = 62;
+        if (canvas) {
+          const imgGrafico = canvas.toDataURL("image/png", 1.0);
+          doc.setFontSize(10.5);
+          doc.text("Gráfico de Desempenho por Fundamento Técnico (1 a 5):", 14, yCursor);
+          doc.addImage(imgGrafico, "PNG", 14, yCursor + 3, 182, 56);
+          yCursor += 64;
+        }
 
         doc.autoTable({
-          startY: 31,
+          startY: yCursor,
           head: [["Fundamento Técnico", "Média (1 a 5)", "Classificação", "Sugestão de Melhoria"]],
           body: medias.map(m => [
             m.label,
             m.qtd ? `${m.media.toFixed(1)} / 5.0` : "Não avaliado",
-            !m.qtd ? "-" : (m.media >= 4 ? "Ponto Forte" : "A Desenvolver"),
+            !m.qtd ? "-" : (m.media >= 4 ? "Ponto Forte" : "Ponto a Desenvolver"),
             m.qtd && m.media < 4 ? SUGESTOES_TECNICAS[m.key] : (m.qtd ? "Manter rotina atual de estudos." : "-")
           ]),
+          headStyles: { fillColor: [24, 24, 27] },
           styles: { fontSize: 8 }
         });
 
-        const yFinal = doc.lastAutoTable.finalY + 10;
+        yCursor = doc.lastAutoTable.finalY + 7;
+        const comNota = medias.filter(m => m.qtd > 0);
+        const fortes = comNota.filter(m => m.media >= 4).map(f => `${f.label} (${f.media})`);
+        const fracos = comNota.filter(m => m.media < 4).map(f => `${f.label} (${f.media})`);
+
+        doc.setFontSize(9);
+        doc.setTextColor(22, 163, 74);
+        doc.text(`Pontos Fortes: ${fortes.length ? fortes.join(", ") : "Em construção"}`, 14, yCursor);
+        yCursor += 5;
+        doc.setTextColor(220, 38, 38);
+        doc.text(`Pontos Fracos / a Desenvolver: ${fracos.length ? fracos.join(", ") : "Nenhum ponto crítico"}`, 14, yCursor);
+        yCursor += 7;
+
+        doc.setTextColor(90, 90, 90);
+        doc.setFontSize(7.5);
+        doc.text("Escala: 1 Inicial | 2 Básico | 3 Regular | 4 Bom | 5 Excelente", 14, yCursor);
+        yCursor += 7;
+
         const cons = (a.consideracoes || "").trim();
         if (cons) {
-          doc.setFontSize(11);
-          doc.text("Considerações do Professor:", 14, yFinal);
-          doc.setFontSize(9.5);
-          const linhas = doc.splitTextToSize(cons, 180);
-          doc.text(linhas, 14, yFinal + 6);
+          if (yCursor > 265) { doc.addPage(); yCursor = 18; }
+          doc.setTextColor(24, 24, 27);
+          doc.setFontSize(10);
+          doc.text("Considerações do Professor:", 14, yCursor);
+          doc.setFontSize(9);
+          const linhas = doc.splitTextToSize(cons, 182);
+          doc.text(linhas, 14, yCursor + 5);
         }
+
         baixarArquivoBlob(doc.output("blob"), "Relatorio_Tecnico_" + a.nome.split(" ")[0] + ".pdf");
       } catch (erro) {
         alert("Erro ao gerar relatório técnico: " + erro.message);
       }
     }
+
 
 
     function atualizarPreviaHistorico() {
