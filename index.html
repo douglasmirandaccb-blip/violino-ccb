@@ -718,7 +718,8 @@
       localStorage.setItem("ccb_db_v2", JSON.stringify(db));
       pilarAberto = null;
       renderizarLicoes();
-          function renderizarLicoes() {
+      }
+      function renderizarLicoes() {
       const met = document.getElementById("select-metodo").value, busca = document.getElementById("input-busca").value.toLowerCase().trim(), box = document.getElementById("lista-licoes");
       box.innerHTML = "";
       const todos = CATALOGO_METODOS[met] || [], regsAluno = db[alunoId] || {};
@@ -907,11 +908,7 @@
       }
     }
 
-    }
-
-    }
-
-    function togglePilarExercicio(itemId, exIdx, exNome, pilar) {
+      function togglePilarExercicio(itemId, exIdx, exNome, pilar) {
       const met = document.getElementById("select-metodo").value;
       const item = CATALOGO_METODOS[met].find(x => x.id === itemId);
       const reg = garantirRegistro(item, exIdx, exNome);
