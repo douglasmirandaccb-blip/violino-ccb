@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<div class="chart-box" style="height:290px;"><canvas id="graficoRadar"></canvas></div><!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -231,10 +231,18 @@
             <span id="dash-media-geral" class="badge">Média Geral: 0.0 / 5.0</span>
           </div>
           <div id="stats-gerais" class="dash-kpi-grid" style="margin-top:0.85rem;"></div>
-          <div class="chart-box" style="height:290px;"><canvas id="graficoRadar"></canvas></div>
-        </div>
-
-        <div class="card">
+          <div class="chart-box" style="height:270px;"><canvas id="graficoRadar"></canvas></div>
+          <div style="margin-top:0.85rem; padding:0.75rem; background:var(--fundo); border:1px solid var(--borda-sutil); border-radius:10px; font-size:0.8rem; color:var(--cinza);">
+            <strong style="display:block; color:var(--primaria); margin-bottom:0.35rem;">📋 Escala de Avaliação Técnica (1 a 5):</strong>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:0.25rem 0.65rem;">
+              <span><strong>1 — Inicial:</strong> Dificuldade acentuada / em construção</span>
+              <span><strong>2 — Básico:</strong> Execução irregular / requer correção</span>
+              <span><strong>3 — Regular:</strong> Em desenvolvimento / oscila no trecho</span>
+              <span><strong>4 — Bom:</strong> Execução segura e consistente</span>
+              <span><strong>5 — Excelente:</strong> Domínio técnico pleno e musicalidade</span>
+            </div>
+          </div>
+          <div class="card">
           <h3 style="font-size:1rem; color:var(--primaria); margin-bottom:0.65rem;">🎯 Diagnóstico: Pontos Fortes, Fracos e Sugestões</h3>
           <div id="texto-diagnostico"></div>
         </div>
@@ -809,6 +817,7 @@
     }
 
     async function atualizarDashboard() {
+      
       const a = alunos.find(x => x.id === alunoId) || alunos[0];
       const campoCons = document.getElementById("dash-consideracoes");
       if (campoCons) campoCons.value = a.consideracoes || "";
@@ -825,24 +834,41 @@
         const urlChart = ["https", ":"].join("") + "//" + ["cdn", "jsdelivr", "net"].join(".") + "/npm/chart.js";
         await carregarScript(urlChart);
       }
-      if (chart) chart.destroy();
+           if (chart) chart.destroy();
       chart = new Chart(document.getElementById("graficoRadar"), {
-        type: "radar",
+        type: "bar",
         data: {
-          labels: medias.map(m => `${m.label} (${m.media})`),
+          labels: medias.map(m => m.label),
           datasets: [{
             label: "Nota Média (1 a 5)",
             data: medias.map(m => m.media),
-            backgroundColor: "rgba(180, 148, 90, 0.22)",
-            borderColor: "#b4945a",
-            borderWidth: 2.5,
-            pointBackgroundColor: "#18181b",
-            pointRadius: 4
+            backgroundColor: medias.map(m => m.media >= 4 ? "#b4945a" : (m.media > 0 ? "#18181b" : "#d6d1c7")),
+            borderRadius: 8,
+            maxBarThickness: 48
           }]
         },
         options: {
-          scales: { r: { min: 0, max: 5, ticks: { stepSize: 1 } } },
-          maintainAspectRatio: false
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` Média: ${ctx.raw.toFixed(1)} / 5.0`
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 5,
+              ticks: { stepSize: 1 },
+              grid: { color: "#e7e4dc" }
+            },
+            x: {
+              grid: { display: false }
+            }
+          }
         }
       });
 
