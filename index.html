@@ -99,12 +99,17 @@
     .stat-box strong { display: block; font-size: 1.35rem; font-weight: 700; color: var(--primaria); }
     .stat-box span { font-size: 0.8rem; color: var(--cinza); }
 
-    .export-buttons { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.75rem; }
-    .export-buttons .btn-export { width: 100%; justify-content: flex-start; padding: 0 1.1rem; }
-    .export-buttons .btn-pdf { background: var(--primaria); color: #ffffff; border-color: var(--primaria); }
-    .export-buttons .btn-pdf:hover { background: #2f2f35; }
-    .export-buttons .btn-excel { background: var(--dourado); color: #ffffff; border-color: var(--dourado); }
-    .export-buttons .btn-excel:hover { background: var(--dourado-hover); }
+      .export-buttons { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.75rem; }
+    .export-buttons .btn-export {
+      width: 100%; justify-content: flex-start; padding: 0 1.1rem;
+      background: var(--primaria) !important;
+      color: #ffffff !important;
+      border-color: var(--primaria) !important;
+    }
+    .export-buttons .btn-export:hover {
+      background: #2f2f35 !important;
+      border-color: var(--dourado) !important;
+    }
 
     .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 680px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); border-top: 1px solid var(--borda-sutil); display: flex; padding: 0.45rem 0.5rem; z-index: 50; gap: 0.4rem; }
     .nav-item { flex: 1; height: 48px; background: transparent; border: 1px solid transparent; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--cinza); cursor: pointer; gap: 0.1rem; transition: all 0.15s ease; }
