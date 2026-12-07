@@ -146,6 +146,26 @@
 
 </head>
 <body>
+
+    <div id="tela-login" style="position:fixed; inset:0; background:var(--fundo); display:flex; align-items:center; justify-content:center; padding:1rem; z-index:999;">
+    <div class="card" style="width:100%; max-width:400px; border-top:4px solid var(--dourado); text-align:center;">
+      <h2 style="font-family:Georgia, serif; letter-spacing:0.04em; color:var(--primaria);">4 CORDAS</h2>
+      <p style="font-size:0.75rem; font-weight:700; color:var(--dourado); letter-spacing:0.08em; margin-bottom:1rem;">VIOLINO • VIOLA • VIOLONCELO</p>
+      <p style="font-size:0.85rem; color:var(--cinza); margin-bottom:1rem;">Entre com seu e-mail e senha cadastrados no Firebase</p>
+      <div class="campo-bloco" style="text-align:left;">
+        <label class="campo-label">E-mail</label>
+        <input type="text" id="login-email" placeholder="seuemail@exemplo.com">
+      </div>
+      <div class="campo-bloco" style="text-align:left;">
+        <label class="campo-label">Senha</label>
+        <input type="password" id="login-senha" style="width:100%; height:44px; padding:0 0.85rem; border:1px solid var(--borda); border-radius:10px; font-size:0.95rem;" placeholder="••••••••">
+      </div>
+      <button type="button" id="btn-entrar" class="btn-salvar" onclick="fazerLoginFirebase()">🔐 Entrar no Sistema</button>
+      <p id="login-erro" style="color:var(--vermelho); font-size:0.82rem; margin-top:0.6rem;"></p>
+    </div>
+  </div>
+
+  
   <div class="app-container">
     <header class="app-header">
            <div class="header-top" style="align-items: center; gap: 0.75rem;">
@@ -165,7 +185,11 @@
             <small style="display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; color: #b4945a; margin-top: 2px;">VIOLINO • VIOLA • VIOLONCELO</small>
           </div>
         </div>
-        <span class="badge">Gestão Musical</span>
+                <div style="display:flex; align-items:center; gap:0.4rem;">
+          <span id="status-nuvem" class="badge">☁️ Conectando...</span>
+          <button type="button" class="btn-mini" onclick="sairFirebase()" title="Sair da conta">Sair</button>
+        </div>
+
       </div>
 
       <div class="aluno-bar">
@@ -1145,7 +1169,116 @@
       event.target.value = "";
     }
 
-    window.onload = init;
+       const firebaseConfig = {
+      apiKey: "AIzaSyCk4N-abzjFaFCVaR1-Q5kzs_D0sdnGiS8",
+      authDomain: "cordas-gestao.firebaseapp.com",
+      projectId: "cordas-gestao",
+      storageBucket: "cordas-gestao.firebasestorage.app",
+      messagingSenderId: "300418952445",
+      appId: "1:300418952445:web:8383cbc2c27d564182e294"
+    };
+
+    let fbAuth = null, fbDb = null, usuarioAtual = null, salvandoRemoto = false, timerNuvem = null;
+    const _setItemOriginal = localStorage.setItem.bind(localStorage);
+
+    localStorage.setItem = function(chave, valor) {
+      _setItemOriginal(chave, valor);
+      if (["ccb_alunos_v2", "ccb_db_v2", "ccb_catalogo_custom"].includes(chave) && usuarioAtual && !salvandoRemoto) {
+        clearTimeout(timerNuvem);
+        timerNuvem = setTimeout(enviarDadosParaNuvem, 500);
+      }
+    };
+
+    async function enviarDadosParaNuvem() {
+      if (!fbDb || !usuarioAtual) return;
+      const badge = document.getElementById("status-nuvem");
+      try {
+        if (badge) badge.innerText = "☁️ Salvando...";
+        await fbDb.collection("usuarios").doc(usuarioAtual.uid).set({
+          alunos: JSON.stringify(alunos),
+          avaliacoes: JSON.stringify(db),
+          catalogo: JSON.stringify(CATALOGO_METODOS),
+          atualizadoEm: new Date().toISOString()
+        });
+        if (badge) badge.innerText = "☁️ Sincronizado";
+      } catch (e) {
+        if (badge) badge.innerText = "⚠️ Erro nuvem";
+      }
+    }
+
+    async function iniciarComFirebase() {
+      init();
+      const baseFb = ["https", ":"].join("") + "//" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.2/";
+      await carregarScript(baseFb + "firebase-app-compat.js");
+      await carregarScript(baseFb + "firebase-auth-compat.js");
+      await carregarScript(baseFb + "firebase-firestore-compat.js");
+
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      fbAuth = firebase.auth();
+      fbDb = firebase.firestore();
+
+      fbAuth.onAuthStateChanged(user => {
+        usuarioAtual = user;
+        const telaLogin = document.getElementById("tela-login");
+        if (!user) {
+          if (telaLogin) telaLogin.style.display = "flex";
+          return;
+        }
+        if (telaLogin) telaLogin.style.display = "none";
+        const badge = document.getElementById("status-nuvem");
+        if (badge) badge.innerText = "☁️ Sincronizado";
+
+        fbDb.collection("usuarios").doc(user.uid).onSnapshot(doc => {
+          if (!doc.exists) {
+            enviarDadosParaNuvem();
+            return;
+          }
+          const dados = doc.data();
+          salvandoRemoto = true;
+          try {
+            if (dados.alunos) {
+              alunos = JSON.parse(dados.alunos);
+              _setItemOriginal("ccb_alunos_v2", dados.alunos);
+              if (!alunos.find(x => x.id === alunoId) && alunos.length) alunoId = alunos[0].id;
+            }
+            if (dados.avaliacoes) {
+              db = JSON.parse(dados.avaliacoes);
+              _setItemOriginal("ccb_db_v2", dados.avaliacoes);
+            }
+            if (dados.catalogo) {
+              const catNuvem = JSON.parse(dados.catalogo);
+              Object.assign(CATALOGO_METODOS, catNuvem);
+              _setItemOriginal("ccb_catalogo_custom", dados.catalogo);
+            }
+            init();
+            atualizarDashboard();
+            atualizarPreviaHistorico();
+          } finally {
+            salvandoRemoto = false;
+          }
+        });
+      });
+    }
+
+    async function fazerLoginFirebase() {
+      const email = document.getElementById("login-email").value.trim();
+      const senha = document.getElementById("login-senha").value;
+      const erroEl = document.getElementById("login-erro");
+      erroEl.innerText = "";
+      if (!email || !senha) { erroEl.innerText = "Preencha e-mail e senha."; return; }
+      try {
+        await fbAuth.signInWithEmailAndPassword(email, senha);
+      } catch (err) {
+        erroEl.innerText = "E-mail ou senha inválidos. Verifique no Firebase Authentication.";
+      }
+    }
+
+    function sairFirebase() {
+      if (fbAuth && confirm("Deseja sair da sua conta?")) fbAuth.signOut();
+    }
+
+    window.onload = iniciarComFirebase;
+
   </script>
 </body>
 </html>
