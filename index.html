@@ -211,7 +211,9 @@
             <option value="HINARIO_5">Hinário nº 5 (480 Hinos)</option>
           </select>
           <button type="button" onclick="abrirModalLicao(null)" class="btn-nova-pagina"><span class="icone-mais">+</span> Adicionar nova página no método</button>
+          <button type="button" onclick="abrirModalLote()" class="btn-export" style="width:100%; margin-top:0.5rem;">⚡ Preencher histórico em lote (retroativo 7 dias)</button>
           <input type="text" id="input-busca" style="margin-top:0.65rem; background:var(--fundo);" placeholder="🔍 Buscar página ou lição..." onkeyup="buscarLicao()">
+
           <div class="filtros-status">
             <button class="filtro-btn active" onclick="filtrarStatus('Todos', this)">Todos</button>
             <button class="filtro-btn filtro-pendente" onclick="filtrarStatus('Pendente', this)">⚪ Pendente</button>
@@ -351,10 +353,64 @@
         <label class="campo-label">Nome da Lição / Estudo *</label>
         <input type="text" id="edit-licao-titulo" placeholder="Ex: Lição 15 — Estudo de Escalas">
       </div>
-      <button class="btn-salvar" onclick="salvarLicaoManual()">💾 Salvar Página / Lição</button>
+            <button class="btn-salvar" onclick="salvarLicaoManual()">💾 Salvar Página / Lição</button>
       <button id="btn-excluir-licao" onclick="excluirLicaoManual()" style="width:100%; margin-top:0.5rem; padding:0.65rem; background:none; border:1.5px solid var(--vermelho); color:var(--vermelho); border-radius:8px; font-size:0.88rem; font-weight:700; cursor:pointer;">🗑 Excluir esta Lição</button>
     </div>
   </div>
+
+  <div id="modal-lote" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>⚡ Preencher Histórico em Lote</h3>
+        <button type="button" class="btn-fechar" onclick="fecharModalLote()">✕</button>
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Aplicar para:</label>
+        <select id="lote-destino">
+          <option value="atual">Apenas o aluno selecionado agora</option>
+          <option value="todos">Todos os alunos cadastrados</option>
+        </select>
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Método:</label>
+        <select id="lote-metodo">
+          <option value="MSA">MSA — Método Simplificado de Aprendizagem Musical</option>
+          <option value="VIOLINO_CCB">Método para Violino CCB</option>
+          <option value="LAOUREUX_1">N. Laoureux — Volume 1</option>
+          <option value="LAOUREUX_3">N. Laoureux — Volume 3</option>
+          <option value="HANS_SITT_1">Hans Sitt — Book 1 (Op. 32)</option>
+          <option value="HINARIO_5">Hinário nº 5 (480 Hinos)</option>
+        </select>
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Marcar como Aprovado até a Página nº *</label>
+        <input type="text" id="lote-ate-pagina" placeholder="Ex: 25 (preenche da pág. 1 até a 25)">
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Data da última lição concluída (padrão: hoje)</label>
+        <input type="date" id="lote-data">
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Regra de datas retroativas:</label>
+        <select id="lote-regra-data">
+          <option value="licao7" selected>Retroativo de 7 em 7 dias por lição (1 por semana)</option>
+          <option value="pagina7">Retroativo de 7 em 7 dias por página do método</option>
+          <option value="fixa">Usar a mesma data para todas</option>
+        </select>
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Nota inicial nos fundamentos (1 a 5):</label>
+        <select id="lote-nota">
+          <option value="3" selected>3 — Regular (padrão inicial)</option>
+          <option value="4">4 — Bom</option>
+          <option value="5">5 — Excelente</option>
+        </select>
+      </div>
+           <button type="button" class="btn-salvar" onclick="executarPreenchimentoLote()">✅ Gerar Histórico Retroativo</button>
+      <button type="button" id="btn-desfazer-lote" onclick="desfazerUltimoLote()" style="width:100%; height:44px; margin-top:0.55rem; background:none; border:1px solid var(--vermelho); color:var(--vermelho); border-radius:10px; font-size:0.88rem; font-weight:600; cursor:pointer;">↩️ Desfazer último preenchimento em lote</button>
+    </div>
+  </div>
+
 
   <script>
     const CATALOGO_METODOS = {
@@ -1374,8 +1430,142 @@
       }
     }
 
-    function sairFirebase() {
+       function sairFirebase() {
       if (fbAuth && confirm("Deseja sair da sua conta?")) fbAuth.signOut();
+    }
+
+    function abrirModalLote() {
+      document.getElementById("lote-metodo").value = document.getElementById("select-metodo").value;
+      document.getElementById("lote-data").value = new Date().toISOString().split("T")[0];
+      document.getElementById("lote-ate-pagina").value = "";
+      document.getElementById("modal-lote").classList.add("open");
+    }
+
+    function fecharModalLote() {
+      document.getElementById("modal-lote").classList.remove("open");
+    }
+
+    function subtrairDiasData(dataIso, dias) {
+      const [ano, mes, dia] = dataIso.split("-").map(Number);
+      const dt = new Date(ano, mes - 1, dia - dias);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function executarPreenchimentoLote() {
+      const destino = document.getElementById("lote-destino").value;
+      const metKey = document.getElementById("lote-metodo").value;
+      const pagLimite = parseInt(document.getElementById("lote-ate-pagina").value, 10);
+      const dataBase = document.getElementById("lote-data").value || new Date().toISOString().split("T")[0];
+      const regraData = document.getElementById("lote-regra-data").value;
+      const notaPadrao = parseInt(document.getElementById("lote-nota").value, 10) || 3;
+
+      if (!pagLimite || pagLimite < 1) {
+        return alert("Informe o número da página limite (ex: 25).");
+      }
+
+      const listaAlunos = destino === "todos" ? alunos : alunos.filter(x => x.id === alunoId);
+      const paginasMetodo = (CATALOGO_METODOS[metKey] || []).filter(item => Number(item.pagina) <= pagLimite);
+      if (!paginasMetodo.length) {
+        return alert("Nenhuma página encontrada até o número informado neste método.");
+      }
+
+      const selectMet = document.getElementById("lote-metodo");
+      const metNome = selectMet.options[selectMet.selectedIndex].text.split("—")[0].trim();
+      let totalCriados = 0;
+      let dataMaisAntiga = dataBase;
+
+            const historicoUndo = [];
+
+      listaAlunos.forEach(al => {
+        if (!db[al.id]) db[al.id] = {};
+
+        const pendentes = [];
+        paginasMetodo.forEach((item, pagIdx) => {
+          const exs = obterExerciciosDaPagina(item);
+          exs.forEach((exNome, exIdx) => {
+            const regKey = item.id + "_" + exIdx;
+            const atual = db[al.id][regKey];
+            if (!atual || atual.status === "Pendente") {
+              pendentes.push({ item, exNome, exIdx, regKey, atual, pagIdx });
+            }
+          });
+        });
+
+        const totalPendentes = pendentes.length;
+        const totalPags = paginasMetodo.length;
+
+        pendentes.forEach((p, idx) => {
+          let diasAtras = 0;
+          if (regraData === "licao7") {
+            diasAtras = (totalPendentes - 1 - idx) * 7;
+          } else if (regraData === "pagina7") {
+            diasAtras = (totalPags - 1 - p.pagIdx) * 7;
+          }
+
+          const dataCalculada = subtrairDiasData(dataBase, diasAtras);
+          if (dataCalculada < dataMaisAntiga) dataMaisAntiga = dataCalculada;
+
+          historicoUndo.push({
+            alId: al.id,
+            regKey: p.regKey,
+            anterior: p.atual ? JSON.parse(JSON.stringify(p.atual)) : null
+          });
+
+          const novoReg = {
+            metodo: metNome,
+            titulo: p.item.titulo + " (" + p.exNome + ")",
+            pagina: p.item.pagina,
+            data: dataCalculada,
+            status: "Aprovado",
+            obs: p.atual ? (p.atual.obs || "") : ""
+          };
+          PILARES_LISTA.forEach(pl => { novoReg[pl.key] = notaPadrao; });
+          db[al.id][p.regKey] = novoReg;
+          totalCriados++;
+        });
+      });
+
+      if (historicoUndo.length) {
+        _setItemOriginal("ccb_ultimo_lote_undo", JSON.stringify(historicoUndo));
+      }
+
+      localStorage.setItem("ccb_db_v2", JSON.stringify(db));
+      fecharModalLote();
+      renderizarLicoes();
+      atualizarDashboard();
+      atualizarPreviaHistorico();
+      const dataIniBr = dataMaisAntiga.split("-").reverse().join("/");
+      const dataFimBr = dataBase.split("-").reverse().join("/");
+      alert(`Concluído! ${totalCriados} lições preenchidas de ${dataIniBr} até ${dataFimBr} (de 7 em 7 dias) e sincronizadas na nuvem.`);
+    }
+
+    function desfazerUltimoLote() {
+      const salvo = localStorage.getItem("ccb_ultimo_lote_undo");
+      if (!salvo) {
+        return alert("Nenhum preenchimento em lote recente encontrado para desfazer.");
+      }
+      const lista = JSON.parse(salvo);
+      if (!confirm(`Deseja desfazer o último preenchimento em lote (${lista.length} lições voltarão ao estado anterior)?`)) return;
+
+      lista.forEach(item => {
+        if (!db[item.alId]) return;
+        if (item.anterior === null) {
+          delete db[item.alId][item.regKey];
+        } else {
+          db[item.alId][item.regKey] = item.anterior;
+        }
+      });
+
+      localStorage.removeItem("ccb_ultimo_lote_undo");
+      localStorage.setItem("ccb_db_v2", JSON.stringify(db));
+      fecharModalLote();
+      renderizarLicoes();
+      atualizarDashboard();
+      atualizarPreviaHistorico();
+      alert("Pronto! O último preenchimento em lote foi desfeito e sincronizado com a nuvem.");
     }
 
     window.onload = iniciarComFirebase;
@@ -1383,5 +1573,6 @@
   </script>
 </body>
 </html>
+
 
 
