@@ -172,16 +172,16 @@
   
   <div class="app-container">
     <header class="app-header">
-        <div class="header-top" style="align-items: center; gap: 0.75rem;">
-        <div style="display: flex; align-items: center; gap: 0.75rem;">
-          <img src="logo-4cordas.jpg?v=3" alt="Logo 4 Cordas" style="height: 140px; width: auto; max-width: 210px; object-fit: contain; border-radius: 10px; background: #ffffff; padding: 4px; border: 1px solid var(--borda-sutil);" onerror="this.style.display='none'; document.getElementById('titulo-fallback').style.display='block';">
-          <div id="titulo-fallback" style="display: none;">
-            <h1 style="font-family: Georgia, serif; font-size: 1.35rem; letter-spacing: 0.04em; line-height: 1.1; margin: 0;">4 CORDAS</h1>
-            <small style="display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: #b4945a; margin-top: 3px;">VIOLINO • VIOLA • VIOLONCELO</small>
-            <small style="display: block; font-size: 0.7rem; color: #dc2626; margin-top: 2px;">⚠️ Envie logo-4cordas.jpg no GitHub</small>
+              <div class="header-top" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.85rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--borda-sutil);">
+        <div style="display: flex; align-items: center; gap: 0.85rem; flex: 1 1 240px;">
+          <img src="logo-4cordas.jpg?v=4" alt="Logo 4 Cordas" style="height: 82px; width: auto; max-width: 115px; object-fit: contain; border-radius: 10px; background: #ffffff; padding: 3px; border: 1px solid var(--borda-sutil); flex-shrink: 0;">
+          <div style="line-height: 1.25;">
+            <span style="display: inline-block; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dourado); margin-bottom: 2px;">Escola de Música</span>
+            <h1 style="font-family: Georgia, serif; font-size: clamp(1.15rem, 3.8vw, 1.4rem); letter-spacing: 0.03em; color: var(--primaria); margin: 0;">Gestão Musical</h1>
+            <small style="display: block; font-size: 0.78rem; color: var(--cinza); margin-top: 2px;">Acompanhamento Técnico & Pedagógico</small>
           </div>
         </div>
-        <div style="display:flex; align-items:center; gap:0.4rem; align-self: flex-start;">
+        <div style="display: flex; align-items: center; gap: 0.45rem; margin-left: auto;">
           <span id="status-nuvem" class="badge">☁️ Conectando...</span>
           <button type="button" class="btn-mini" onclick="sairFirebase()" title="Sair da conta">Sair</button>
         </div>
