@@ -123,14 +123,40 @@
       .paginacao-bar .pag-info { order: -1; width: 100%; margin-bottom: 0.35rem; }
       .paginacao-bar .btn-pag { flex: 1; }
     }
+        .acoes-metodo { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.7rem; }
+    .acoes-metodo .btn-nova-pagina { margin-top: 0; }
+    .btn-lote {
+      width: 100%; height: 44px; padding: 0 1rem; border-radius: 10px;
+      background: #1d4ed8; color: #ffffff; border: 1px solid #1e40af;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      white-space: nowrap; transition: all 0.15s ease;
+    }
+    .btn-lote:hover { background: #1e40af; border-color: #1e3a8a; }
+    .btn-lote:active { transform: scale(0.98); }
+
     @media (min-width: 900px) {
       .app-container { max-width: 1180px; padding: 1.5rem 2rem 2.5rem 2rem; display: flex; flex-direction: column; }
       .bottom-nav { position: static; transform: none; max-width: 100%; border: 1px solid var(--borda-sutil); border-radius: 14px; margin-bottom: 1rem; padding: 0.4rem; order: -1; }
-      .nav-item { flex-direction: row; gap: 0.5rem; height: 44px; }
+      .nav-item { flex-direction: row; gap: 0.5rem; height: 40px; }
+
+      /* Botões mais compactos e proporcionais na versão PC */
+      .btn-icon, .btn-nova-pagina, .btn-lote, .filtro-btn, .btn-pag, .btn-export, .btn-salvar, .btn-imprimir-dash {
+        height: 36px; padding: 0 0.9rem; font-size: 0.84rem; border-radius: 8px;
+      }
+      .acoes-metodo { flex-direction: row; flex-wrap: wrap; align-items: center; }
+      .acoes-metodo .btn-nova-pagina, .acoes-metodo .btn-lote { width: auto; }
+      .export-buttons { flex-direction: row; flex-wrap: wrap; }
+      .export-buttons .btn-export { width: auto; justify-content: center; }
+      .btn-imprimir-dash { width: auto; }
+
       .licao-card { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem; align-items: start; }
       .pagina-header { grid-column: 1 / -1; margin-bottom: 0; }
       .exercicio-row { margin-bottom: 0; }
     }
+ 
+
+  
     .nota-box { margin: 0.55rem 0; padding: 0.65rem 0.75rem; background: var(--branco); border: 1px solid var(--dourado); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
     .nota-box span { font-size: 0.82rem; font-weight: 700; color: var(--primaria); }
     .nota-btns { display: flex; gap: 0.35rem; }
@@ -210,8 +236,10 @@
             <option value="HANS_SITT_1">Hans Sitt — Book 1 (Op. 32)</option>
             <option value="HINARIO_5">Hinário nº 5 (480 Hinos)</option>
           </select>
-          <button type="button" onclick="abrirModalLicao(null)" class="btn-nova-pagina"><span class="icone-mais">+</span> Adicionar nova página no método</button>
-          <button type="button" onclick="abrirModalLote()" class="btn-export" style="width:100%; margin-top:0.5rem;">⚡ Preencher histórico em lote (retroativo 7 dias)</button>
+                    <div class="acoes-metodo">
+            <button type="button" onclick="abrirModalLicao(null)" class="btn-nova-pagina"><span class="icone-mais">+</span> Adicionar nova página no método</button>
+            <button type="button" onclick="abrirModalLote()" class="btn-lote">⚡ Preenchimento em lote (7d.)</button>
+          </div>
           <input type="text" id="input-busca" style="margin-top:0.65rem; background:var(--fundo);" placeholder="🔍 Buscar página ou lição..." onkeyup="buscarLicao()">
 
           <div class="filtros-status">
