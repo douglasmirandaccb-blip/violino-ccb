@@ -704,9 +704,10 @@
       pontoContato: "Controlar a região entre o cavalete e o espelho, equilibrando peso, velocidade e pressão do arco para sonoridade limpa."
     };
 
-    function obterNotaPilar(reg, key) {
-      if (typeof reg[key] === "number") return reg[key];
-      return reg[key] === true ? 5 : 0;
+        function obterNotaPilar(reg, key) {
+      if (reg && typeof reg[key] === "number" && reg[key] > 0) return reg[key];
+      if (reg && reg[key] === true) return 5;
+      return 3;
     }
 
     function garantirRegistro(item, exIdx, exNome) {
@@ -714,7 +715,7 @@
       const regKey = item.id + "_" + exIdx;
       if (!db[alunoId][regKey]) {
         const metNome = document.getElementById("select-metodo").options[document.getElementById("select-metodo").selectedIndex].text.split("—")[0].trim();
-        db[alunoId][regKey] = { metodo: metNome, titulo: item.titulo + " (" + exNome + ")", pagina: item.pagina, data: new Date().toISOString().split("T")[0], status: "Pendente", obs: "", postura: 0, dedilhado: 0, arcada: 0, afinacao: 0, pontoContato: 0 };
+        db[alunoId][regKey] = { metodo: metNome, titulo: item.titulo + " (" + exNome + ")", pagina: item.pagina, data: new Date().toISOString().split("T")[0], status: "Pendente", obs: "", postura: 3, dedilhado: 3, arcada: 3, afinacao: 3, pontoContato: 3 };
       }
       return db[alunoId][regKey];
     }
@@ -726,7 +727,7 @@
       reg[campo] = valor;
       if (campo === "check") {
         reg.status = valor ? "Aprovado" : "Pendente";
-        if (valor) PILARES_LISTA.forEach(p => { if (!obterNotaPilar(reg, p.key)) reg[p.key] = 5; });
+        if (valor) PILARES_LISTA.forEach(p => { if (!reg[p.key] || reg[p.key] === 3) reg[p.key] = 5; });
       }
       localStorage.setItem("ccb_db_v2", JSON.stringify(db));
       if (reRender) renderizarLicoes();
@@ -742,12 +743,13 @@
       const met = document.getElementById("select-metodo").value;
       const item = CATALOGO_METODOS[met].find(x => x.id === itemId);
       const reg = garantirRegistro(item, exIdx, exNome);
-      reg[pilarKey] = nota;
-      if (reg.status === "Pendente") reg.status = nota >= 4 ? "Aprovado" : "Repassar";
+      reg[pilarKey] = nota > 0 ? nota : 3;
+      if (reg.status === "Pendente") reg.status = reg[pilarKey] >= 4 ? "Aprovado" : "Repassar";
       localStorage.setItem("ccb_db_v2", JSON.stringify(db));
       pilarAberto = null;
       renderizarLicoes();
     }
+
     function renderizarLicoes() {
       const met = document.getElementById("select-metodo").value, busca = document.getElementById("input-busca").value.toLowerCase().trim(), box = document.getElementById("lista-licoes");
       box.innerHTML = "";
@@ -826,16 +828,16 @@
     }
 
     function calcularEstatisticasTecnicas() {
-      const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs || PILARES_LISTA.some(p => obterNotaPilar(r, p.key) > 0));
+      const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs || PILARES_LISTA.some(p => typeof r[p.key] === "number" && r[p.key] > 0));
       const medias = PILARES_LISTA.map(p => {
-        const notas = regs.map(r => obterNotaPilar(r, p.key)).filter(n => n > 0);
-        const media = notas.length ? +(notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(1) : 0;
+        const notas = regs.map(r => obterNotaPilar(r, p.key));
+        const media = notas.length ? +(notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(1) : 3.0;
         return { ...p, media, qtd: notas.length };
       });
-      const avaliados = medias.filter(m => m.qtd > 0);
-      const mediaGeral = avaliados.length ? +(avaliados.reduce((a, b) => a + b.media, 0) / avaliados.length).toFixed(1) : 0;
+      const mediaGeral = +(medias.reduce((a, b) => a + b.media, 0) / medias.length).toFixed(1);
       return { regs, medias, mediaGeral };
     }
+
 
     async function atualizarDashboard() {
       
