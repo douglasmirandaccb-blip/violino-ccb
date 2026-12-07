@@ -688,12 +688,14 @@
 
     let pilarAberto = null;
 
-    const PILARES_LISTA = [
+        const PILARES_LISTA = [
       { key: "postura", label: "Postura" },
       { key: "dedilhado", label: "Dedilhado" },
       { key: "arcada", label: "Arcada" },
       { key: "afinacao", label: "Afinação" },
-      { key: "pontoContato", label: "Ponto de Contato" }
+      { key: "pontoContato", label: "Ponto de Contato" },
+      { key: "leituraMetrica", label: "Leitura Métrica" },
+      { key: "solfejo", label: "Solfejo" }
     ];
 
     const SUGESTOES_TECNICAS = {
@@ -701,10 +703,12 @@
       dedilhado: "Praticar fôrmas de mão em andamento lento, mantendo dedos próximos às cordas e articulação firme sem tensão.",
       arcada: "Treinar divisão do arco (talão, meio e ponta) em cordas soltas diante do espelho para manter o arco paralelo ao cavalete.",
       afinacao: "Estudar escalas e arpejos lentos conferindo notas com cordas soltas e intervalos justos.",
-      pontoContato: "Controlar a região entre o cavalete e o espelho, equilibrando peso, velocidade e pressão do arco para sonoridade limpa."
+      pontoContato: "Controlar a região entre o cavalete e o espelho, equilibrando peso, velocidade e pressão do arco para sonoridade limpa.",
+      leituraMetrica: "Praticar a marcação de compasso e subdivisão rítmica com metrônomo lento antes de tocar no instrumento.",
+      solfejo: "Solfejar o trecho em voz alta respeitando altura das notas, entoação, pausas e movimentos de solfejo do MSA."
     };
 
-        function obterNotaPilar(reg, key) {
+    function obterNotaPilar(reg, key) {
       if (reg && typeof reg[key] === "number" && reg[key] > 0) return reg[key];
       if (reg && reg[key] === true) return 5;
       return 3;
@@ -715,10 +719,11 @@
       const regKey = item.id + "_" + exIdx;
       if (!db[alunoId][regKey]) {
         const metNome = document.getElementById("select-metodo").options[document.getElementById("select-metodo").selectedIndex].text.split("—")[0].trim();
-        db[alunoId][regKey] = { metodo: metNome, titulo: item.titulo + " (" + exNome + ")", pagina: item.pagina, data: new Date().toISOString().split("T")[0], status: "Pendente", obs: "", postura: 3, dedilhado: 3, arcada: 3, afinacao: 3, pontoContato: 3 };
+        db[alunoId][regKey] = { metodo: metNome, titulo: item.titulo + " (" + exNome + ")", pagina: item.pagina, data: new Date().toISOString().split("T")[0], status: "Pendente", obs: "", postura: 3, dedilhado: 3, arcada: 3, afinacao: 3, pontoContato: 3, leituraMetrica: 3, solfejo: 3 };
       }
       return db[alunoId][regKey];
     }
+
 
     function atualizarCampoExercicio(itemId, exIdx, exNome, campo, valor, reRender) {
       const met = document.getElementById("select-metodo").value;
