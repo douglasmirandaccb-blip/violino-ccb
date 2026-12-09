@@ -1718,41 +1718,76 @@
       }
          }
 
-    async function exportarExcel() {
+       async function exportarExcel() {
       try {
         const a = alunos.find(x => x.id === alunoId);
         if (!a) return alert("Selecione um aluno primeiro.");
-        const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs);
-        if (!regs.length) return alert("Avalie pelo menos uma lição (Aprovado, Repassar, Reprovado ou Observação) antes de gerar a planilha.");
+        const regs = Object.values(db[alunoId] || {})
+          .filter(r => r.status !== "Pendente" || r.obs)
+          .sort((x, y) => (y.data || "").localeCompare(x.data || ""));
+        if (!regs.length) return alert("Avalie pelo menos uma lição antes de gerar a planilha.");
         const base = ["https", ":"].join("") + "//" + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/";
         if (typeof XLSX === "undefined") {
           await carregarScript(base + "xlsx/0.18.5/xlsx.full.min.js");
         }
-        const rows = regs.map(r => ({
-          Aluno: a.nome,
-          Data: r.data,
-          Metodo: r.metodo,
-          Pagina: r.pagina,
-          Licao: r.titulo,
-          Postura: r.postura ? "Sim" : "Não",
-          Afinacao: r.afinacao ? "Sim" : "Não",
-          Arcada: r.arcada ? "Sim" : "Não",
-          Dedilhado: r.dedilhado ? "Sim" : "Não",
-          Divisao: r.divisao ? "Sim" : "Não",
-          Situacao: r.status,
-          Observacao: r.obs || ""
-        }));
+
+        const rows = regs.map(r => {
+          const tituloLimpo = (r.titulo || "").replace(/^.*?\((.*?)\)$/, "$1") || r.titulo;
+          return {
+            Data: r.data ? r.data.split("-").reverse().join("/") : "-",
+            "Método": r.metodo || "-",
+            "Página": r.pagina || "-",
+            "Lição": tituloLimpo,
+            "Situação": r.status || "-",
+            "Observação": r.obs || "-",
+            Postura: obterNotaPilar(r, "postura"),
+            Dedilhado: obterNotaPilar(r, "dedilhado"),
+            Arcada: obterNotaPilar(r, "arcada"),
+            "Afinação": obterNotaPilar(r, "afinacao"),
+            "Ponto de Contato": obterNotaPilar(r, "pontoContato"),
+            "Leitura Métrica": obterNotaPilar(r, "leituraMetrica"),
+            Solfejo: obterNotaPilar(r, "solfejo")
+          };
+        });
+
         const ws = XLSX.utils.json_to_sheet(rows);
+        ws["!cols"] = [
+          { wch: 12 }, { wch: 18 }, { wch: 9 }, { wch: 30 }, { wch: 13 }, { wch: 38 },
+          { wch: 10 }, { wch: 11 }, { wch: 10 }, { wch: 10 }, { wch: 17 }, { wch: 16 }, { wch: 10 }
+        ];
+
+        const { medias, mediaGeral } = calcularEstatisticasTecnicas();
+        const rowsResumo = medias.map(m => ({
+          "Aluno(a)": a.nome,
+          "Fundamento Técnico": m.label,
+          "Média (1 a 5)": m.media,
+          "Classificação": m.media >= 4 ? "Ponto Forte" : (m.media >= 3 ? "Em Evolução" : "Ponto Fraco"),
+          "Sugestão de Melhoria": m.media < 4 ? SUGESTOES_TECNICAS[m.key] : "Manter rotina atual de estudos."
+        }));
+        rowsResumo.push({
+          "Aluno(a)": a.nome,
+          "Fundamento Técnico": "MÉDIA GERAL",
+          "Média (1 a 5)": mediaGeral,
+          "Classificação": mediaGeral >= 4 ? "Ponto Forte" : (mediaGeral >= 3 ? "Em Evolução" : "Ponto Fraco"),
+          "Sugestão de Melhoria": (a.consideracoes || "").trim() || "-"
+        });
+
+        const wsResumo = XLSX.utils.json_to_sheet(rowsResumo);
+        wsResumo["!cols"] = [{ wch: 24 }, { wch: 22 }, { wch: 14 }, { wch: 16 }, { wch: 55 }];
+
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Avaliacoes");
+        XLSX.utils.book_append_sheet(wb, ws, "Boletim de Estudos");
+        XLSX.utils.book_append_sheet(wb, wsResumo, "Desempenho Técnico");
         const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
         baixarArquivoBlob(
           new Blob([wbout], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }),
-          "Planilha_" + a.nome.split(" ")[0] + ".xlsx"
+          "Relatorio_4Cordas_" + a.nome.split(" ")[0] + ".xlsx"
         );
       } catch (erro) {
         alert("Erro ao gerar Excel: " + erro.message);
       }
+    }
+
   
 
     function exportarBackup() {
