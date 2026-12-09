@@ -721,11 +721,14 @@
     let alunoId = alunos[0].id, editandoAluno = false, filtro = "Todos", pagIndex = 0, chart = null, licaoEditandoId = null;
     let db = JSON.parse(localStorage.getItem("ccb_db_v2")) || {};
     const LAOUREUX_1_ATUALIZADO = JSON.parse(JSON.stringify(CATALOGO_METODOS.LAOUREUX_1));
+    const LAOUREUX_3_ATUALIZADO = JSON.parse(JSON.stringify(CATALOGO_METODOS.LAOUREUX_3));
     const catSalvo = JSON.parse(localStorage.getItem("ccb_catalogo_custom"));
     if (catSalvo) {
       Object.assign(CATALOGO_METODOS, catSalvo);
       CATALOGO_METODOS.LAOUREUX_1 = LAOUREUX_1_ATUALIZADO;
+      CATALOGO_METODOS.LAOUREUX_3 = LAOUREUX_3_ATUALIZADO;
     }
+
 
     function salvarCatalogoLocal() { localStorage.setItem("ccb_catalogo_custom", JSON.stringify(CATALOGO_METODOS)); }
 
