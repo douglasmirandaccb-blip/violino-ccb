@@ -159,19 +159,32 @@
       .pagina-header { grid-column: 1 / -1; margin-bottom: 0; }
       .exercicio-row { margin-bottom: 0; }
     }
- 
-
-  
-    .nota-box { margin: 0.55rem 0; padding: 0.65rem 0.75rem; background: var(--branco); border: 1px solid var(--dourado); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
-    .nota-box span { font-size: 0.82rem; font-weight: 700; color: var(--primaria); }
-    .nota-btns { display: flex; gap: 0.35rem; }
-    .nota-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--borda); background: var(--suave); color: var(--texto); font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 0.15s ease; }
+       .btn-avaliar-toggle {
+      width: 100%; height: 38px; padding: 0 0.8rem; margin-top: 0.15rem;
+      background: var(--branco); border: 1px solid var(--borda); border-radius: 8px;
+      color: var(--texto); font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; transition: all 0.15s ease;
+    }
+    .btn-avaliar-toggle:hover { background: var(--dourado-suave); border-color: var(--dourado); }
+    .btn-avaliar-toggle.personalizado { border-color: var(--dourado); background: var(--dourado-suave); }
+    .avaliacao-gaveta {
+      margin-top: 0.5rem; padding: 0.65rem 0.75rem; background: var(--branco);
+      border: 1px solid var(--borda-sutil); border-radius: 10px;
+      display: flex; flex-direction: column; gap: 0.45rem;
+    }
+    .pilar-linha {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      padding-bottom: 0.4rem; border-bottom: 1px solid var(--borda-sutil);
+    }
+    .pilar-linha:last-child { border-bottom: none; padding-bottom: 0; }
+    .pilar-linha span { font-size: 0.84rem; font-weight: 600; color: var(--texto); }
+    .nota-btns { display: flex; gap: 0.3rem; }
+    .nota-btn {
+      width: 32px; height: 32px; border-radius: 7px; border: 1px solid var(--borda);
+      background: var(--suave); color: var(--texto); font-weight: 700; font-size: 0.82rem;
+      cursor: pointer; transition: all 0.12s ease;
+    }
     .nota-btn.sel { background: var(--dourado); color: #ffffff; border-color: var(--dourado); }
-    .dash-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.6rem; margin-bottom: 0.9rem; }
-    .diag-item { padding: 0.7rem 0.85rem; border-radius: 10px; background: var(--fundo); border-left: 4px solid var(--dourado); margin-bottom: 0.55rem; font-size: 0.88rem; }
-    .diag-item.forte { border-left-color: var(--verde); }
-    .diag-item.fraco { border-left-color: var(--vermelho); }
-    .btn-imprimir-dash { width: 100%; height: 44px; margin-top: 0.75rem; background: var(--primaria); color: #ffffff; border: 1px solid var(--primaria); border-radius: 10px; font-weight: 600; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; }
 
   </style>
 
@@ -827,8 +840,8 @@
       if (reRender) renderizarLicoes();
     }
 
-    function abrirSeletorNota(itemId, exIdx, pilarKey) {
-      const chave = itemId + "_" + exIdx + "_" + pilarKey;
+        function toggleAvaliacaoExercicio(itemId, exIdx) {
+      const chave = itemId + "_" + exIdx;
       pilarAberto = (pilarAberto === chave) ? null : chave;
       renderizarLicoes();
     }
@@ -840,7 +853,6 @@
       reg[pilarKey] = nota > 0 ? nota : 3;
       if (reg.status === "Pendente") reg.status = reg[pilarKey] >= 4 ? "Aprovado" : "Repassar";
       localStorage.setItem("ccb_db_v2", JSON.stringify(db));
-      pilarAberto = null;
       renderizarLicoes();
     }
 
@@ -875,18 +887,19 @@
           const st = reg.status || "Pendente";
           if (filtro !== "Todos" && st !== filtro) return;
 
-          const tagsHtml = PILARES_LISTA.map(p => {
-            const nota = obterNotaPilar(reg, p.key);
-            const ativo = pilarAberto === (item.id + "_" + idx + "_" + p.key);
-            return `<span class="pilar-tag ${nota > 0 ? 'ok' : ''}" style="${ativo ? 'border-color:var(--primaria);' : ''}" onclick="abrirSeletorNota('${item.id}',${idx},'${p.key}')">${p.label}${nota > 0 ? ' • ' + nota + '/5' : ''}</span>`;
-          }).join("");
+          const notasEx = PILARES_LISTA.map(p => obterNotaPilar(reg, p.key));
+          const mediaEx = (notasEx.reduce((a, b) => a + b, 0) / notasEx.length).toFixed(1);
+          const foiAlterada = notasEx.some(n => n !== 3);
+          const gavetaAberta = pilarAberto === (item.id + "_" + idx);
 
-          let painelNotaHtml = "";
-          const pilarSel = PILARES_LISTA.find(p => pilarAberto === (item.id + "_" + idx + "_" + p.key));
-          if (pilarSel) {
-            const notaAtual = obterNotaPilar(reg, pilarSel.key);
-            const botoes = [1, 2, 3, 4, 5].map(n => `<button type="button" class="nota-btn ${notaAtual === n ? 'sel' : ''}" onclick="definirNotaPilar('${item.id}',${idx},'${exNome}','${pilarSel.key}',${n})">${n}</button>`).join("");
-            painelNotaHtml = `<div class="nota-box"><span>Nota para ${pilarSel.label} (1 a 5):</span><div class="nota-btns">${botoes}<button type="button" class="nota-btn" title="Limpar nota" onclick="definirNotaPilar('${item.id}',${idx},'${exNome}','${pilarSel.key}',0)">✕</button></div></div>`;
+          let gavetaHtml = "";
+          if (gavetaAberta) {
+            const linhasPilares = PILARES_LISTA.map(p => {
+              const notaAtual = obterNotaPilar(reg, p.key);
+              const botoes = [1, 2, 3, 4, 5].map(n => `<button type="button" class="nota-btn ${notaAtual === n ? 'sel' : ''}" onclick="definirNotaPilar('${item.id}',${idx},'${exNome}','${p.key}',${n})">${n}</button>`).join("");
+              return `<div class="pilar-linha"><span>${p.label}</span><div class="nota-btns">${botoes}</div></div>`;
+            }).join("");
+            gavetaHtml = `<div class="avaliacao-gaveta">${linhasPilares}</div>`;
           }
 
           linhasHtml += `
@@ -904,8 +917,11 @@
                   <option value="Repassar" ${st === "Repassar" ? "selected" : ""}>🟡 Repassar</option>
                 </select>
               </div>
-              <div class="pilares-row">${tagsHtml}</div>
-              ${painelNotaHtml}
+              <button type="button" class="btn-avaliar-toggle ${foiAlterada ? 'personalizado' : ''}" onclick="toggleAvaliacaoExercicio('${item.id}', ${idx})">
+                <span>🎯 Avaliação Técnica (Média: ${mediaEx}/5)</span>
+                <span>${gavetaAberta ? '▲ Fechar' : '▼ Notas'}</span>
+              </button>
+              ${gavetaHtml}
               <textarea rows="1" class="ex-obs" placeholder="Observação da ${exNome}..." onchange="atualizarCampoExercicio('${item.id}', ${idx}, '${exNome}', 'obs', this.value, false)">${reg.obs || ''}</textarea>
             </div>`;
         });
@@ -913,6 +929,7 @@
         box.appendChild(card);
       });
     }
+
     function salvarConsideracoesAluno(texto) {
       const idx = alunos.findIndex(x => x.id === alunoId);
       if (idx > -1) {
