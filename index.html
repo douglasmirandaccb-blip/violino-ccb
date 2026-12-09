@@ -1254,7 +1254,7 @@
         return;
       }
 
-            const fortes = comNota.filter(m => m.media >= 4).sort((x, y) => y.media - x.media);
+      const fortes = comNota.filter(m => m.media >= 4).sort((x, y) => y.media - x.media);
       const evolucao = comNota.filter(m => m.media >= 3 && m.media < 4).sort((x, y) => y.media - x.media);
       const fracos = comNota.filter(m => m.media < 3).sort((x, y) => x.media - y.media);
       const aMelhorar = [...fracos, ...evolucao];
@@ -1365,8 +1365,7 @@
         doc.text(`Página ${i} de ${totalPags}`, 196, 287, { align: "right" });
       }
     }
-
-           async function exportarRelatorioTecnicoPDF() {
+    async function exportarRelatorioTecnicoPDF() {
       try {
         const a = alunos.find(x => x.id === alunoId);
         if (!a) return alert("Selecione um aluno primeiro.");
@@ -1503,75 +1502,6 @@
         alert("Erro ao gerar relatório técnico: " + erro.message);
       }
     }
-
-
-        doc.setDrawColor(214, 209, 199);
-        doc.setFillColor(250, 249, 246);
-        doc.roundedRect(14, 50, 182, 13, 2, 2, "FD");
-        doc.setTextColor(24, 24, 27);
-        doc.setFontSize(9.5);
-        doc.text(`Lições Avaliadas: ${regs.length}     |     Aprovadas: ${apr}     |     Em Revisão: ${rep}     |     Média Geral: ${mediaGeral.toFixed(1)} / 5.0`, 18, 58.5);
-
-        const canvas = document.getElementById("graficoRadar");
-        let yCursor = 70;
-
-        if (canvas) {
-          const imgGrafico = canvas.toDataURL("image/png", 1.0);
-          doc.setFontSize(10.5);
-          doc.text("Gráfico de Desempenho por Fundamento Técnico (1 a 5):", 14, yCursor);
-          doc.addImage(imgGrafico, "PNG", 14, yCursor + 3, 182, 56);
-          yCursor += 64;
-        }
-
-        doc.autoTable({
-          startY: yCursor,
-          head: [["Fundamento Técnico", "Média (1 a 5)", "Classificação", "Sugestão de Melhoria"]],
-          body: medias.map(m => [
-            m.label,
-            m.qtd ? `${m.media.toFixed(1)} / 5.0` : "Não avaliado",
-            !m.qtd ? "-" : (m.media >= 4 ? "Ponto Forte" : "Ponto a Desenvolver"),
-            m.qtd && m.media < 4 ? SUGESTOES_TECNICAS[m.key] : (m.qtd ? "Manter rotina atual de estudos." : "-")
-          ]),
-          headStyles: { fillColor: [24, 24, 27] },
-          styles: { fontSize: 8 }
-        });
-
-        yCursor = doc.lastAutoTable.finalY + 7;
-        const comNota = medias.filter(m => m.qtd > 0);
-        const fortes = comNota.filter(m => m.media >= 4).map(f => `${f.label} (${f.media})`);
-        const fracos = comNota.filter(m => m.media < 4).map(f => `${f.label} (${f.media})`);
-
-        doc.setFontSize(9);
-        doc.setTextColor(22, 163, 74);
-        doc.text(`Pontos Fortes: ${fortes.length ? fortes.join(", ") : "Em construção"}`, 14, yCursor);
-        yCursor += 5;
-        doc.setTextColor(220, 38, 38);
-        doc.text(`Pontos Fracos / a Desenvolver: ${fracos.length ? fracos.join(", ") : "Nenhum ponto crítico"}`, 14, yCursor);
-        yCursor += 7;
-
-        doc.setTextColor(90, 90, 90);
-        doc.setFontSize(7.5);
-        doc.text("Escala: 1 Inicial | 2 Básico | 3 Regular | 4 Bom | 5 Excelente", 14, yCursor);
-        yCursor += 7;
-
-        const cons = (a.consideracoes || "").trim();
-        if (cons) {
-          if (yCursor > 265) { doc.addPage(); yCursor = 18; }
-          doc.setTextColor(24, 24, 27);
-          doc.setFontSize(10);
-          doc.text("Considerações do Professor:", 14, yCursor);
-          doc.setFontSize(9);
-          const linhas = doc.splitTextToSize(cons, 182);
-          doc.text(linhas, 14, yCursor + 5);
-        }
-        aplicarCabecalhoRodapePDF(doc, "Boletim de Estudos", logoBase64);
-        baixarArquivoBlob(doc.output("blob"), "Relatorio_Tecnico_" + a.nome.split(" ")[0] + ".pdf");
-      } catch (erro) {
-        alert("Erro ao gerar relatório técnico: " + erro.message);
-      }
-    }
-
-
 
         function atualizarPreviaHistorico() {
       const box = document.getElementById("previa-historico");
