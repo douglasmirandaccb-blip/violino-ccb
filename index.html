@@ -1511,12 +1511,14 @@
               db = JSON.parse(dados.avaliacoes);
               _setItemOriginal("ccb_db_v2", dados.avaliacoes);
             }
-            if (dados.catalogo) {
+                        if (dados.catalogo) {
               const catNuvem = JSON.parse(dados.catalogo);
               Object.assign(CATALOGO_METODOS, catNuvem);
-              _setItemOriginal("ccb_catalogo_custom", dados.catalogo);
+              CATALOGO_METODOS.LAOUREUX_1 = LAOUREUX_1_ATUALIZADO;
+              _setItemOriginal("ccb_catalogo_custom", JSON.stringify(CATALOGO_METODOS));
             }
             init();
+
             atualizarDashboard();
             atualizarPreviaHistorico();
           } finally {
