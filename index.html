@@ -1254,19 +1254,23 @@
         return;
       }
 
-      const fortes = comNota.filter(m => m.media >= 4).sort((x, y) => y.media - x.media);
-      const fracos = comNota.filter(m => m.media < 4).sort((x, y) => x.media - y.media);
+            const fortes = comNota.filter(m => m.media >= 4).sort((x, y) => y.media - x.media);
+      const evolucao = comNota.filter(m => m.media >= 3 && m.media < 4).sort((x, y) => y.media - x.media);
+      const fracos = comNota.filter(m => m.media < 3).sort((x, y) => x.media - y.media);
+      const aMelhorar = [...fracos, ...evolucao];
 
-      let htmlDiag = `<div class="diag-item forte"><strong>🟢 Pontos Fortes (Nota ≥ 4.0):</strong><br>${fortes.length ? fortes.map(f => `${f.label} (<strong>${f.media}/5</strong>)`).join(" • ") : "Ainda em desenvolvimento — continue consolidando os fundamentos."}</div>`;
-      htmlDiag += `<div class="diag-item fraco"><strong>🔴 Pontos a Desenvolver (Nota < 4.0):</strong><br>${fracos.length ? fracos.map(f => `${f.label} (<strong>${f.media}/5</strong>)`).join(" • ") : "Nenhum ponto crítico! Todos os fundamentos estão com excelente desempenho."}</div>`;
+      let htmlDiag = `<div class="diag-item forte"><strong>🟢 Pontos Fortes (Nota ≥ 4.0):</strong><br>${fortes.length ? fortes.map(f => `${f.label} (<strong>${f.media}/5</strong>)`).join(" • ") : "Ainda em consolidação — continue praticando os fundamentos."}</div>`;
+      htmlDiag += `<div class="diag-item"><strong>🟡 Em Evolução (Nota 3.0 a 3.9):</strong><br>${evolucao.length ? evolucao.map(f => `${f.label} (<strong>${f.media}/5</strong>)`).join(" • ") : "Nenhum fundamento nesta faixa intermediária."}</div>`;
+      htmlDiag += `<div class="diag-item fraco"><strong>🔴 Pontos Fracos / Atenção Prioritária (Nota < 3.0):</strong><br>${fracos.length ? fracos.map(f => `${f.label} (<strong>${f.media}/5</strong>)`).join(" • ") : "Nenhum ponto crítico abaixo de 3.0!"}</div>`;
 
-      if (fracos.length) {
-        const listaSug = fracos.map(f => `<li><strong>${f.label}:</strong> ${SUGESTOES_TECNICAS[f.key]}</li>`).join("");
+      if (aMelhorar.length) {
+        const listaSug = aMelhorar.map(f => `<li><strong>${f.label}:</strong> ${SUGESTOES_TECNICAS[f.key]}</li>`).join("");
         htmlDiag += `<div class="diag-item"><strong>💡 Sugestões Pedagógicas de Melhoria:</strong><ul style="margin:0.4rem 0 0 1.1rem; line-height:1.45;">${listaSug}</ul></div>`;
       }
       document.getElementById("texto-diagnostico").innerHTML = htmlDiag;
     }
-    function obterLogoDataURL() {
+
+      function obterLogoDataURL() {
       return new Promise(resolve => {
         const imgDom = document.querySelector('img[src*="logo-4cordas"]');
         const converter = (img) => {
@@ -1362,7 +1366,7 @@
       }
     }
 
-        async function exportarRelatorioTecnicoPDF() {
+           async function exportarRelatorioTecnicoPDF() {
       try {
         const a = alunos.find(x => x.id === alunoId);
         if (!a) return alert("Selecione um aluno primeiro.");
@@ -1374,16 +1378,16 @@
         if (!window.jspdf) await carregarScript(base + "jspdf/2.5.1/jspdf.umd.min.js");
         if (!window.jspdf.jsPDF.API.autoTable) await carregarScript(base + "jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
 
-               const { jsPDF } = window.jspdf;
+        const { jsPDF } = window.jspdf;
         const doc = new jsPDF();
         const logoBase64 = await obterLogoDataURL();
         const apr = regs.filter(r => r.status === "Aprovado").length;
         const rep = regs.filter(r => r.status === "Repassar").length;
 
-        doc.setTextColor(24, 24, 27);
+        doc.setTextColor(0, 0, 0);
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(10.5);
-        doc.text(`Aluno: ${a.nome}`, 14, 41);
+        doc.setFontSize(11);
+        doc.text(`Aluno(a): ${a.nome}`, 20, 41);
 
         const detalhes = [];
         if (a.nasc) detalhes.push("Nasc.: " + a.nasc.split("-").reverse().join("/"));
@@ -1391,10 +1395,115 @@
         if (a.pais) detalhes.push("Responsável: " + a.pais);
         doc.setFont("helvetica", "normal");
         if (detalhes.length) {
-          doc.setFontSize(8.5);
-          doc.setTextColor(104, 100, 94);
-          doc.text(detalhes.join("   |   "), 14, 46.5);
+          doc.setFontSize(9.5);
+          doc.text(detalhes.join("   |   "), 20, 47);
         }
+
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.3);
+        doc.line(20, 51, 190, 51);
+        doc.setFontSize(10);
+        doc.text(`Lições Avaliadas: ${regs.length}    |    Aprovadas: ${apr}    |    Em Revisão: ${rep}    |    Média Geral: ${mediaGeral.toFixed(1)} / 5.0`, 20, 56.5);
+        doc.line(20, 59, 190, 59);
+
+        const canvas = document.getElementById("graficoRadar");
+        let yCursor = 66;
+        if (canvas) {
+          const imgGrafico = canvas.toDataURL("image/png", 1.0);
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(10.5);
+          doc.text("Gráfico de Desempenho por Fundamento Técnico (1 a 5):", 20, yCursor);
+          doc.addImage(imgGrafico, "PNG", 20, yCursor + 3, 170, 52);
+          yCursor += 60;
+        }
+
+        const classificarNota = (m) => {
+          if (!m.qtd) return "-";
+          if (m.media >= 4) return "Ponto Forte";
+          if (m.media >= 3) return "Em Evolução";
+          return "Ponto Fraco";
+        };
+
+        doc.autoTable({
+          startY: yCursor,
+          margin: { top: 30, left: 20, right: 20, bottom: 22 },
+          theme: "plain",
+          head: [["Fundamento Técnico", "Média", "Classificação", "Sugestão de Melhoria"]],
+          body: medias.map(m => [
+            m.label,
+            m.qtd ? `${m.media.toFixed(1)} / 5.0` : "-",
+            classificarNota(m),
+            m.qtd && m.media < 4 ? SUGESTOES_TECNICAS[m.key] : (m.qtd ? "Manter rotina atual de estudos." : "-")
+          ]),
+          styles: {
+            font: "helvetica",
+            fontSize: 10,
+            textColor: "#000000",
+            cellPadding: { top: 3, right: 2.5, bottom: 3, left: 2.5 },
+            lineColor: "#cccccc",
+            lineWidth: { bottom: 0.2 },
+            overflow: "linebreak"
+          },
+          headStyles: {
+            fontStyle: "bold",
+            fillColor: "#f5f5f5",
+            textColor: "#000000",
+            lineColor: "#000000",
+            lineWidth: { top: 0.5, bottom: 0.5 }
+          },
+          columnStyles: {
+            0: { cellWidth: 36 },
+            1: { halign: "center", cellWidth: 22 },
+            2: { halign: "center", cellWidth: 28 },
+            3: { cellWidth: "auto" }
+          }
+        });
+
+        yCursor = doc.lastAutoTable.finalY + 7;
+        const comNota = medias.filter(m => m.qtd > 0);
+        const fortes = comNota.filter(m => m.media >= 4).map(f => `${f.label} (${f.media})`);
+        const evolucao = comNota.filter(m => m.media >= 3 && m.media < 4).map(f => `${f.label} (${f.media})`);
+        const fracos = comNota.filter(m => m.media < 3).map(f => `${f.label} (${f.media})`);
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(22, 163, 74);
+        doc.text(`Pontos Fortes (≥ 4.0): ${fortes.length ? fortes.join(", ") : "Em consolidação"}`, 20, yCursor);
+        yCursor += 5;
+
+        doc.setTextColor(180, 110, 0);
+        doc.text(`Em Evolução (3.0 a 3.9): ${evolucao.length ? evolucao.join(", ") : "Nenhum"}`, 20, yCursor);
+        yCursor += 5;
+
+        doc.setTextColor(220, 38, 38);
+        doc.text(`Pontos Fracos (< 3.0): ${fracos.length ? fracos.join(", ") : "Nenhum ponto crítico"}`, 20, yCursor);
+        yCursor += 6.5;
+
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(8.5);
+        doc.text("Escala: 1 Inicial  |  2 Básico  |  3 Regular  |  4 Bom  |  5 Excelente", 20, yCursor);
+        yCursor += 7;
+
+        const cons = (a.consideracoes || "").trim();
+        if (cons) {
+          if (yCursor > 260) { doc.addPage(); yCursor = 25; }
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(10.5);
+          doc.text("Considerações do Professor:", 20, yCursor);
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(10);
+          const linhas = doc.splitTextToSize(cons, 170);
+          doc.text(linhas, 20, yCursor + 5.5);
+        }
+
+        aplicarCabecalhoRodapePDF(doc, "Relatório Técnico de Desempenho", logoBase64);
+        baixarArquivoBlob(doc.output("blob"), "Relatorio_Tecnico_" + a.nome.split(" ")[0] + ".pdf");
+      } catch (erro) {
+        alert("Erro ao gerar relatório técnico: " + erro.message);
+      }
+    }
+
 
         doc.setDrawColor(214, 209, 199);
         doc.setFillColor(250, 249, 246);
