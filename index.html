@@ -222,16 +222,18 @@
     }
     .tabela-abnt {
       width: 100%;
+      min-width: 720px;
+      table-layout: fixed;
       border-collapse: collapse;
       font-family: Arial, "Times New Roman", sans-serif;
-      font-size: 1rem;
+      font-size: 0.96rem;
       line-height: 1.5;
       color: #000000;
     }
     .tabela-abnt thead th {
       border-top: 2px solid #000000;
       border-bottom: 1.5px solid #000000;
-      padding: 0.7rem 0.65rem;
+      padding: 0.65rem 0.5rem;
       text-align: left;
       font-weight: 700;
       color: #000000;
@@ -239,12 +241,21 @@
       white-space: nowrap;
     }
     .tabela-abnt tbody td {
-      padding: 0.75rem 0.65rem;
+      padding: 0.7rem 0.5rem;
       border-bottom: 1px solid #cccccc;
       color: #000000;
       vertical-align: top;
-      line-height: 1.55;
+      line-height: 1.5;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
     }
+    .tabela-abnt .col-data { width: 105px; text-align: center; white-space: nowrap; }
+    .tabela-abnt .col-metodo { width: 135px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tabela-abnt .col-pag { width: 70px; text-align: center; white-space: nowrap; }
+    .tabela-abnt .col-licao { width: 145px; }
+    .tabela-abnt .col-sit { width: 105px; text-align: center; white-space: nowrap; }
+    .tabela-abnt .col-obs { width: auto; }
+
     .tabela-abnt tbody tr:last-child td {
       border-bottom: 2px solid #000000;
     }
@@ -1466,17 +1477,17 @@
         return;
       }
 
-      const linhas = regs.map(r => {
+            const linhas = regs.map(r => {
         const dataFmt = r.data ? r.data.split("-").reverse().join("/") : "-";
         const tituloLimpo = (r.titulo || "").replace(/^.*?\((.*?)\)$/, "$1") || r.titulo;
         return `
           <tr>
-            <td class="col-centro">${dataFmt}</td>
-            <td>${r.metodo || "-"}</td>
-            <td class="col-centro">${r.pagina || "-"}</td>
-            <td>${tituloLimpo}</td>
-            <td class="col-centro"><strong>${r.status || "-"}</strong></td>
-            <td>${r.obs || "-"}</td>
+            <td class="col-data">${dataFmt}</td>
+            <td class="col-metodo" title="${r.metodo || ''}">${r.metodo || "-"}</td>
+            <td class="col-pag">${r.pagina || "-"}</td>
+            <td class="col-licao">${tituloLimpo}</td>
+            <td class="col-sit"><strong>${r.status || "-"}</strong></td>
+            <td class="col-obs">${r.obs || "-"}</td>
           </tr>`;
       }).join("");
 
@@ -1485,17 +1496,18 @@
           <table class="tabela-abnt">
             <thead>
               <tr>
-                <th class="col-centro">Data</th>
-                <th>Método</th>
-                <th class="col-centro">Página</th>
-                <th>Lição</th>
-                <th class="col-centro">Situação</th>
-                <th>Observação</th>
+                <th class="col-data">Data</th>
+                <th class="col-metodo">Método</th>
+                <th class="col-pag">Página</th>
+                <th class="col-licao">Lição</th>
+                <th class="col-sit">Situação</th>
+                <th class="col-obs">Observação</th>
               </tr>
             </thead>
             <tbody>${linhas}</tbody>
           </table>
         </div>`;
+
     }
 
 
