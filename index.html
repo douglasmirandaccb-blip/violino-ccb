@@ -720,7 +720,6 @@
     let alunos = JSON.parse(localStorage.getItem("ccb_alunos_v2")) || [{ id: "al_1", nome: "Aluno Exemplo", nasc: "", tel: "", pais: "", telPais: "", end: "" }];
     let alunoId = alunos[0].id, editandoAluno = false, filtro = "Todos", pagIndex = 0, chart = null, licaoEditandoId = null;
     let db = JSON.parse(localStorage.getItem("ccb_db_v2")) || {};
-    let db = JSON.parse(localStorage.getItem("ccb_db_v2")) || {};
     const LAOUREUX_1_ATUALIZADO = JSON.parse(JSON.stringify(CATALOGO_METODOS.LAOUREUX_1));
     const catSalvo = JSON.parse(localStorage.getItem("ccb_catalogo_custom"));
     if (catSalvo) {
