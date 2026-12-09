@@ -212,6 +212,49 @@
       cursor: pointer; transition: all 0.12s ease;
     }
     .nota-btn.sel { background: var(--dourado); color: #ffffff; border-color: var(--dourado); }
+       
+    /* Tabela de Relatórios (Padrão ABNT: fonte maior, cor preta e entrelinha 1.5) */
+    .tabela-abnt-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 0.85rem;
+      background: #ffffff;
+    }
+    .tabela-abnt {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: Arial, "Times New Roman", sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: #000000;
+    }
+    .tabela-abnt thead th {
+      border-top: 2px solid #000000;
+      border-bottom: 1.5px solid #000000;
+      padding: 0.7rem 0.65rem;
+      text-align: left;
+      font-weight: 700;
+      color: #000000;
+      background: #f8f8f8;
+      white-space: nowrap;
+    }
+    .tabela-abnt tbody td {
+      padding: 0.75rem 0.65rem;
+      border-bottom: 1px solid #cccccc;
+      color: #000000;
+      vertical-align: top;
+      line-height: 1.55;
+    }
+    .tabela-abnt tbody tr:last-child td {
+      border-bottom: 2px solid #000000;
+    }
+    .tabela-abnt td.col-centro, .tabela-abnt th.col-centro {
+      text-align: center;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+
 
   </style>
 
@@ -1411,12 +1454,52 @@
 
 
 
-    function atualizarPreviaHistorico() {
-      const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs);
-      document.getElementById("previa-historico").innerHTML = regs.length ? regs.map(r => `<div style="border-bottom:1px solid var(--borda);padding:0.55rem 0;font-size:0.84rem;"><strong>${r.metodo}</strong> • Pág. ${r.pagina} - ${r.titulo} — <strong>${r.status}</strong><br><span style="color:var(--cinza);">${r.data ? r.data.split('-').reverse().join('/') : ''} | Obs: ${r.obs || '-'}</span></div>`).join("") : "<p style='font-size:0.85rem;color:var(--cinza);'>Nenhum registro avaliado ainda.</p>";
+        function atualizarPreviaHistorico() {
+      const box = document.getElementById("previa-historico");
+      if (!box) return;
+      const regs = Object.values(db[alunoId] || {})
+        .filter(r => r.status !== "Pendente" || r.obs)
+        .sort((a, b) => (b.data || "").localeCompare(a.data || ""));
+
+      if (!regs.length) {
+        box.innerHTML = `<p style="font-size:0.95rem; color:#000000; margin-top:0.75rem;">Nenhuma lição avaliada para este aluno até o momento.</p>`;
+        return;
+      }
+
+      const linhas = regs.map(r => {
+        const dataFmt = r.data ? r.data.split("-").reverse().join("/") : "-";
+        const tituloLimpo = (r.titulo || "").replace(/^.*?\((.*?)\)$/, "$1") || r.titulo;
+        return `
+          <tr>
+            <td class="col-centro">${dataFmt}</td>
+            <td>${r.metodo || "-"}</td>
+            <td class="col-centro">${r.pagina || "-"}</td>
+            <td>${tituloLimpo}</td>
+            <td class="col-centro"><strong>${r.status || "-"}</strong></td>
+            <td>${r.obs || "-"}</td>
+          </tr>`;
+      }).join("");
+
+      box.innerHTML = `
+        <div class="tabela-abnt-wrap">
+          <table class="tabela-abnt">
+            <thead>
+              <tr>
+                <th class="col-centro">Data</th>
+                <th>Método</th>
+                <th class="col-centro">Página</th>
+                <th>Lição</th>
+                <th class="col-centro">Situação</th>
+                <th>Observação</th>
+              </tr>
+            </thead>
+            <tbody>${linhas}</tbody>
+          </table>
+        </div>`;
     }
 
-            function carregarScript(url) {
+
+      function carregarScript(url) {
       return new Promise((resolve, reject) => {
         const s = document.createElement("script");
         s.src = url;
@@ -1440,11 +1523,13 @@
       }, 2000);
     }
 
-      async function exportarPDF() {
+         async function exportarPDF() {
       try {
         const a = alunos.find(x => x.id === alunoId);
         if (!a) return alert("Selecione um aluno primeiro.");
-        const regs = Object.values(db[alunoId] || {}).filter(r => r.status !== "Pendente" || r.obs);
+        const regs = Object.values(db[alunoId] || {})
+          .filter(r => r.status !== "Pendente" || r.obs)
+          .sort((x, y) => (y.data || "").localeCompare(x.data || ""));
         if (!regs.length) return alert("Avalie pelo menos uma lição antes de gerar o PDF.");
         const base = ["https", ":"].join("") + "//" + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/";
         if (!window.jspdf) await carregarScript(base + "jspdf/2.5.1/jspdf.umd.min.js");
@@ -1454,26 +1539,52 @@
         const doc = new jsPDF();
         const logoBase64 = await obterLogoDataURL();
 
-        doc.setTextColor(24, 24, 27);
+        doc.setTextColor(0, 0, 0);
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(10.5);
-        doc.text(`Aluno: ${a.nome}`, 14, 41);
+        doc.setFontSize(11);
+        doc.text(`Aluno(a): ${a.nome}`, 20, 41);
         doc.setFont("helvetica", "normal");
 
         doc.autoTable({
           startY: 46,
-          margin: { top: 22, bottom: 22 },
-          head: [["Data", "Método", "Página / Lição", "Notas Técnicas", "Situação", "Observação"]],
-          body: regs.map(r => [
-            r.data ? r.data.split("-").reverse().join("/") : "-",
-            r.metodo,
-            `Pág. ${r.pagina} - ${r.titulo}`,
-            PILARES_LISTA.filter(p => obterNotaPilar(r, p.key) > 0).map(p => `${p.label}: ${obterNotaPilar(r, p.key)}/5`).join(", ") || "-",
-            r.status,
-            r.obs || "-"
-          ]),
-          headStyles: { fillColor: [24, 24, 27] },
-          styles: { fontSize: 8 }
+          margin: { top: 30, left: 20, right: 20, bottom: 20 },
+          theme: "plain",
+          head: [["Data", "Método", "Página", "Lição", "Situação", "Observação"]],
+          body: regs.map(r => {
+            const tituloLimpo = (r.titulo || "").replace(/^.*?\((.*?)\)$/, "$1") || r.titulo;
+            return [
+              r.data ? r.data.split("-").reverse().join("/") : "-",
+              r.metodo || "-",
+              String(r.pagina || "-"),
+              tituloLimpo,
+              r.status || "-",
+              r.obs || "-"
+            ];
+          }),
+          styles: {
+            font: "helvetica",
+            fontSize: 10.5,
+            textColor:,
+            cellPadding: { top: 3.5, right: 2.5, bottom: 3.5, left: 2.5 },
+            lineColor:,
+            lineWidth: { bottom: 0.2 },
+            overflow: "linebreak"
+          },
+          headStyles: {
+            fontStyle: "bold",
+            fillColor:,
+            textColor:,
+            lineColor:,
+            lineWidth: { top: 0.5, bottom: 0.5 }
+          },
+          columnStyles: {
+            0: { halign: "center", cellWidth: 23 },
+            1: { cellWidth: 28 },
+            2: { halign: "center", cellWidth: 16 },
+            3: { cellWidth: 34 },
+            4: { halign: "center", cellWidth: 23 },
+            5: { cellWidth: "auto" }
+          }
         });
 
         aplicarCabecalhoRodapePDF(doc, "Boletim de Estudos", logoBase64);
