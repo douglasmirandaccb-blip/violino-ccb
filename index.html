@@ -262,10 +262,33 @@
       text-align: center;
       white-space: nowrap;
     }
-
-
+    /* Correção do botão de PDF na aba Desempenho (Mobile e PC) */
+    .btn-imprimir-dash {
+      width: 100% !important;
+      height: 44px !important;
+      margin-top: 0.75rem !important;
+      padding: 0 1rem !important;
+      background: #18181b !important;
+      color: #ffffff !important;
+      border: 1px solid #18181b !important;
+      border-radius: 10px !important;
+      font-size: 0.92rem !important;
+      font-weight: 600 !important;
+      cursor: pointer !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.45rem !important;
+      -webkit-appearance: none !important;
+      appearance: none !important;
+    }
+    .btn-imprimir-dash:active {
+      background: #2f2f35 !important;
+      transform: scale(0.98) !important;
+    }
   </style>
 </head>
+
 <body>
 
     <div id="tela-login" style="position:fixed; inset:0; background:var(--fundo); display:flex; align-items:center; justify-content:center; padding:1rem; z-index:999;">
