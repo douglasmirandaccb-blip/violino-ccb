@@ -537,11 +537,15 @@
       <button class="nav-item" onclick="mudarAba('tab-relatorios', this)"><span>📑</span><small>Relatórios</small></button>
     </nav>
   </div>
-  <div id="modal-aluno" class="modal-overlay">
+   <div id="modal-aluno" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-header">
         <h3 id="titulo-modal-aluno">Cadastrar Novo Aluno</h3>
         <button class="btn-fechar" onclick="fecharModalAluno()">✕</button>
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Data de Cadastro *</label>
+        <input type="date" id="cad-data">
       </div>
       <div class="campo-bloco">
         <label class="campo-label">Nome Completo do Aluno *</label>
@@ -552,26 +556,36 @@
         <input type="date" id="cad-nasc">
       </div>
       <div class="campo-bloco">
-        <label class="campo-label">Telefone / WhatsApp (com DDD)</label>
-        <input type="tel" id="cad-tel" placeholder="Ex: 11999998888">
+        <label class="campo-label">Contato WhatsApp do Aluno (com DDD)</label>
+        <input type="tel" id="cad-tel" placeholder="Ex: 11999998888" oninput="sincronizarContatoEnvio()">
       </div>
       <div class="campo-bloco">
-        <label class="campo-label">Nome dos Pais / Responsável (quando menor)</label>
+        <label class="campo-label">Comum Congregação</label>
+        <input type="text" id="cad-comum" placeholder="Ex: Central / Polvilho">
+      </div>
+      <div class="campo-bloco">
+        <label class="campo-label">Nome do Pai ou Responsável</label>
         <input type="text" id="cad-pais" placeholder="Ex: Marcos Silva e Ana Silva">
       </div>
       <div class="campo-bloco">
-        <label class="campo-label">Contato dos Pais (WhatsApp / Telefone)</label>
-        <input type="tel" id="cad-tel-pais" placeholder="Ex: 11988887777">
+        <label class="campo-label">Contato do Pai / Responsável (WhatsApp)</label>
+        <input type="tel" id="cad-tel-pais" placeholder="Ex: 11988887777" oninput="sincronizarContatoEnvio()">
       </div>
       <div class="campo-bloco">
-        <label class="campo-label">Endereço Completo</label>
-        <input type="text" id="cad-end" placeholder="Rua, número, bairro, cidade">
+        <label class="campo-label">Contato Envio (WhatsApp Principal)</label>
+        <div style="display:flex; gap:6px;">
+          <select id="cad-tipo-envio" onchange="sincronizarContatoEnvio()" style="max-width:135px; padding:0.65rem; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc;">
+            <option value="aluno">Do Aluno</option>
+            <option value="responsavel">Do Responsável</option>
+            <option value="outro">Outro Número</option>
+          </select>
+          <input type="tel" id="cad-envio" placeholder="Ex: 11999998888" style="flex:1;">
+        </div>
       </div>
       <button class="btn-salvar" onclick="salvarAluno()">💾 Salvar Ficha do Aluno</button>
       <button id="btn-excluir-aluno" onclick="excluirAlunoAtual()" style="width:100%; margin-top:0.5rem; padding:0.65rem; background:none; border:1.5px solid var(--vermelho); color:var(--vermelho); border-radius:8px; font-size:0.88rem; font-weight:700; cursor:pointer;">🗑 Excluir este Aluno</button>
     </div>
   </div>
-
   <div id="modal-licao" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-header">
@@ -1045,11 +1059,39 @@
 
     function trocarAluno() { alunoId = document.getElementById("select-aluno").value; atualizarCabecalhoAluno(); renderizarLicoes(); atualizarDashboard(); atualizarPreviaHistorico(); }
 
+        function sincronizarContatoEnvio() {
+      const tipo = document.getElementById("cad-tipo-envio").value;
+      const telAluno = document.getElementById("cad-tel").value.trim();
+      const telPais = document.getElementById("cad-tel-pais").value.trim();
+      const campoEnvio = document.getElementById("cad-envio");
+
+      if (tipo === "aluno") {
+        campoEnvio.value = telAluno;
+      } else if (tipo === "responsavel") {
+        campoEnvio.value = telPais;
+      }
+    }
+
     function abrirModalAluno(editar) {
       editandoAluno = editar;
-      const a = editar ? alunos.find(x => x.id === alunoId) : { nome: "", nasc: "", tel: "", pais: "", telPais: "", end: "" };
+      const hoje = new Date().toISOString().split('T')[0];
+      const a = editar
+        ? alunos.find(x => x.id === alunoId)
+        : { dataCadastro: hoje, nome: "", nasc: "", tel: "", comum: "", pais: "", telPais: "", tipoEnvio: "aluno", envio: "" };
+
       document.getElementById("titulo-modal-aluno").innerText = editar ? "Editar Ficha do Aluno" : "Cadastrar Novo Aluno";
-      ["nome","nasc","tel","pais","tel-pais","end"].forEach((k, idx) => document.getElementById("cad-" + k).value = [a.nome, a.nasc, a.tel, a.pais, a.telPais, a.end][idx] || "");
+      document.getElementById("cad-data").value = a.dataCadastro || hoje;
+      document.getElementById("cad-nome").value = a.nome || "";
+      document.getElementById("cad-nasc").value = a.nasc || "";
+      document.getElementById("cad-tel").value = a.tel || "";
+      document.getElementById("cad-comum").value = a.comum || a.end || "";
+      document.getElementById("cad-pais").value = a.pais || "";
+      document.getElementById("cad-tel-pais").value = a.telPais || "";
+
+      const tipoInferido = a.tipoEnvio || (a.envio && a.envio === a.telPais ? "responsavel" : "aluno");
+      document.getElementById("cad-tipo-envio").value = tipoInferido;
+      document.getElementById("cad-envio").value = a.envio || a.tel || a.telPais || "";
+
       document.getElementById("btn-excluir-aluno").style.display = editar ? "block" : "none";
       document.getElementById("modal-aluno").classList.add("open");
     }
@@ -1059,9 +1101,29 @@
     function salvarAluno() {
       const nome = document.getElementById("cad-nome").value.trim();
       if (!nome) return alert("Informe o nome do aluno.");
-      const dados = { id: editandoAluno ? alunoId : "al_" + Date.now(), nome, nasc: document.getElementById("cad-nasc").value, tel: document.getElementById("cad-tel").value.trim(), pais: document.getElementById("cad-pais").value.trim(), telPais: document.getElementById("cad-tel-pais").value.trim(), end: document.getElementById("cad-end").value.trim() };
+
+      const tel = document.getElementById("cad-tel").value.trim();
+      const telPais = document.getElementById("cad-tel-pais").value.trim();
+      const tipoEnvio = document.getElementById("cad-tipo-envio").value;
+      const envioDigitado = document.getElementById("cad-envio").value.trim();
+      const envio = envioDigitado || (tipoEnvio === "responsavel" ? telPais : tel) || tel || telPais;
+
+      const dados = {
+        id: editandoAluno ? alunoId : "al_" + Date.now(),
+        dataCadastro: document.getElementById("cad-data").value || new Date().toISOString().split('T')[0],
+        nome,
+        nasc: document.getElementById("cad-nasc").value,
+        tel,
+        comum: document.getElementById("cad-comum").value.trim(),
+        pais: document.getElementById("cad-pais").value.trim(),
+        telPais,
+        tipoEnvio,
+        envio
+      };
+
       if (editandoAluno) alunos[alunos.findIndex(x => x.id === alunoId)] = dados;
       else { alunos.push(dados); alunoId = dados.id; }
+
       localStorage.setItem("ccb_alunos_v2", JSON.stringify(alunos));
       fecharModalAluno(); init();
     }
@@ -1069,17 +1131,6 @@
     function excluirAlunoAtual() {
       if (alunos.length <= 1) return alert("Mantenha ao menos um aluno cadastrado.");
       if (confirm("Deseja excluir este aluno e todo o histórico dele?")) { alunos = alunos.filter(x => x.id !== alunoId); delete db[alunoId]; localStorage.setItem("ccb_alunos_v2", JSON.stringify(alunos)); localStorage.setItem("ccb_db_v2", JSON.stringify(db)); alunoId = alunos[0].id; fecharModalAluno(); init(); }
-    }
-
-    function abrirModalLicao(itemId) {
-      licaoEditandoId = itemId;
-      const met = document.getElementById("select-metodo").value;
-      const item = itemId ? CATALOGO_METODOS[met].find(x => x.id === itemId) : { pagina: "", titulo: "" };
-      document.getElementById("titulo-modal-licao").innerText = itemId ? "Editar Página / Lição" : "Nova Página no Método";
-      document.getElementById("edit-licao-pag").value = item.pagina || "";
-      document.getElementById("edit-licao-titulo").value = item.titulo || "";
-      document.getElementById("btn-excluir-licao").style.display = itemId ? "block" : "none";
-      document.getElementById("modal-licao").classList.add("open");
     }
 
     function fecharModalLicao() { document.getElementById("modal-licao").classList.remove("open"); }
