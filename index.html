@@ -316,6 +316,40 @@
         gap: 0.5rem !important;
       }
     }
+
+        /* Espaçamento e leitura do Diagnóstico Técnico */
+    #tab-dashboard .card {
+      margin-bottom: 1.35rem !important;
+      padding: 1.25rem !important;
+    }
+    .diag-item {
+      padding: 0.9rem 1rem !important;
+      border-radius: 10px !important;
+      background: #faf9f6 !important;
+      border-left: 4px solid #b4945a !important;
+      margin-bottom: 0.9rem !important;
+      font-size: 0.94rem !important;
+      line-height: 1.65 !important;
+      color: #18181b !important;
+    }
+    .diag-item:last-child {
+      margin-bottom: 0 !important;
+    }
+    .diag-item.forte { border-left-color: #16a34a !important; }
+    .diag-item.fraco { border-left-color: #dc2626 !important; }
+    .diag-item ul {
+      margin: 0.55rem 0 0 1.2rem !important;
+      line-height: 1.7 !important;
+    }
+    .diag-item li {
+      margin-bottom: 0.45rem !important;
+    }
+    .diag-item li:last-child {
+      margin-bottom: 0 !important;
+    }
+  </style>
+</head>
+   
   </style>
 </head>
 
@@ -1309,14 +1343,15 @@
       const fracos = comNota.filter(m => m.media < 3).sort((x, y) => x.media - y.media);
       const aMelhorar = [...fracos, ...evolucao];
 
-      let htmlDiag = `<div class="diag-item forte"><strong>🟢 Pontos Fortes (Nota ≥ 4.0):</strong><br>${fortes.length ? fortes.map(f => `${f.label} (<strong>${f.media}/5</strong>)`).join(" • ") : "Ainda em consolidação — continue praticando os fundamentos."}</div>`;
-      htmlDiag += `<div class="diag-item"><strong>🟡 Em Evolução (Nota 3.0 a 3.9):</strong><br>${evolucao.length ? evolucao.map(f => `${f.label} (<strong>${f.media}/5</strong>)`).join(" • ") : "Nenhum fundamento nesta faixa intermediária."}</div>`;
-      htmlDiag += `<div class="diag-item fraco"><strong>🔴 Pontos Fracos / Atenção Prioritária (Nota < 3.0):</strong><br>${fracos.length ? fracos.map(f => `${f.label} (<strong>${f.media}/5</strong>)`).join(" • ") : "Nenhum ponto crítico abaixo de 3.0!"}</div>`;
+      let htmlDiag = `<div class="diag-item forte"><strong>🟢 Pontos Fortes (Nota ≥ 4.0):</strong> ${fortes.length ? fortes.map(f => `${f.label} (<strong>${f.media}/5</strong>)`).join(" • ") : "Ainda em consolidação — continue praticando os fundamentos."}</div>`;
+      htmlDiag += `<div class="diag-item"><strong>🟡 Em Evolução (Nota 3.0 a 3.9):</strong> ${evolucao.length ? evolucao.map(f => `${f.label} (<strong>${f.media}/5</strong>)`).join(" • ") : "Nenhum fundamento nesta faixa intermediária."}</div>`;
+      htmlDiag += `<div class="diag-item fraco"><strong>🔴 Pontos Fracos / Atenção Prioritária (Nota < 3.0):</strong> ${fracos.length ? fracos.map(f => `${f.label} (<strong>${f.media}/5</strong>)`).join(" • ") : "Nenhum ponto crítico abaixo de 3.0!"}</div>`;
 
       if (aMelhorar.length) {
         const listaSug = aMelhorar.map(f => `<li><strong>${f.label}:</strong> ${SUGESTOES_TECNICAS[f.key]}</li>`).join("");
-        htmlDiag += `<div class="diag-item"><strong>💡 Sugestões Pedagógicas de Melhoria:</strong><ul style="margin:0.4rem 0 0 1.1rem; line-height:1.45;">${listaSug}</ul></div>`;
+        htmlDiag += `<div class="diag-item"><strong>💡 Sugestões Pedagógicas de Melhoria:</strong><ul>${listaSug}</ul></div>`;
       }
+
       document.getElementById("texto-diagnostico").innerHTML = htmlDiag;
     }
 
