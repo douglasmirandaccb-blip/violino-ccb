@@ -286,6 +286,36 @@
       background: #2f2f35 !important;
       transform: scale(0.98) !important;
     }
+
+           /* Blocos de resumo compactos lado a lado (4 no PC, 2x2 no celular) */
+    .dash-kpi-grid {
+      display: grid !important;
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 0.65rem !important;
+      margin: 0.85rem 0 !important;
+    }
+    .dash-kpi-grid .stat-box {
+      padding: 0.65rem 0.5rem !important;
+      border-radius: 10px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .dash-kpi-grid .stat-box strong {
+      font-size: 1.25rem !important;
+      line-height: 1.2 !important;
+    }
+    .dash-kpi-grid .stat-box span {
+      font-size: 0.78rem !important;
+      margin-top: 0.15rem !important;
+    }
+    @media (max-width: 600px) {
+      .dash-kpi-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 0.5rem !important;
+      }
+    }
   </style>
 </head>
 
