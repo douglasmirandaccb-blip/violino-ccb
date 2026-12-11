@@ -2277,24 +2277,19 @@
       }
     }
 
-    async function iniciarComFirebase() {
+        async function iniciarComFirebase() {
       init();
-      const baseFb = ["https", ":"].join("") + "//" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.2/";
-      await carregarScript(baseFb + "firebase-app-compat.js");
-      await carregarScript(baseFb + "firebase-auth-compat.js");
-      await carregarScript(baseFb + "firebase-firestore-compat.js");
+      const erroEl = document.getElementById("login-erro");
+      try {
+        const baseFb = ["https", ":"].join("") + "//" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.2/";
+        await carregarScript(baseFb + "firebase-app-compat.js");
+        await carregarScript(baseFb + "firebase-auth-compat.js");
+        await carregarScript(baseFb + "firebase-firestore-compat.js");
+      } catch (e) {
+        if (erroEl) erroEl.innerHTML = 'Falha ao conectar na nuvem. <button type="button" onclick="document.getElementById(\'tela-login\').style.display=\'none\'" style="margin-top:8px; padding:6px 12px; cursor:pointer;">Entrar Offline</button>';
+        return;
+      }
 
-      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-      fbAuth = firebase.auth();
-      fbDb = firebase.firestore();
-
-      fbAuth.onAuthStateChanged(user => {
-        usuarioAtual = user;
-        const telaLogin = document.getElementById("tela-login");
-        if (!user) {
-          if (telaLogin) telaLogin.style.display = "flex";
-          return;
-        }
         if (telaLogin) telaLogin.style.display = "none";
         const badge = document.getElementById("status-nuvem");
         if (badge) badge.innerText = "☁️ Sincronizado";
@@ -2338,18 +2333,19 @@
       });
     }
 
-    async function fazerLoginFirebase() {
+     async function fazerLoginFirebase() {
       const email = document.getElementById("login-email").value.trim();
       const senha = document.getElementById("login-senha").value;
       const erroEl = document.getElementById("login-erro");
       erroEl.innerText = "";
       if (!email || !senha) { erroEl.innerText = "Preencha e-mail e senha."; return; }
+      if (!fbAuth) {
+        erroEl.innerText = "Aguarde 2 segundos a conexão com o Firebase carregar e clique novamente.";
+        return;
+      }
       try {
         await fbAuth.signInWithEmailAndPassword(email, senha);
-      } catch (err) {
-        erroEl.innerText = "E-mail ou senha inválidos. Verifique no Firebase Authentication.";
-      }
-    }
+
 
        function sairFirebase() {
       if (fbAuth && confirm("Deseja sair da sua conta?")) fbAuth.signOut();
