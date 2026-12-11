@@ -1376,9 +1376,8 @@
             "",
             "Atenciosamente professor Douglas Miranda e Deus Abençoe."
           ].join("\n");
-
           const telWa1 = numCCB.startsWith("55") ? numCCB : "55" + numCCB;
-          const urlWa1 = `https://whatsapp.com{telWa1}&text=${encodeURIComponent(textoMsg1)}`;
+          const urlWa1 = "https://whatsapp.com" + telWa1 + "&text=" + encodeURIComponent(textoMsg1);
 
           boxItem1.innerHTML += `
             <div style="border:1px solid #cbd5e1; border-radius:8px; padding:10px; background:#f8fafc;">
@@ -1423,9 +1422,10 @@
           ].join("\n");
 
           const telWa2 = numAlunoOuPai.startsWith("55") ? numAlunoOuPai : "55" + numAlunoOuPai;
-          const urlWa2 = `https://whatsapp.com{telWa2}&text=${encodeURIComponent(textoMsg2)}`;
+          const urlWa2 = "https://whatsapp.com" + telWa2 + "&text=" + encodeURIComponent(textoMsg2);
 
-          boxItem2.innerHTML += `
+
+            boxItem2.innerHTML += `
             <div style="border:1px solid #cbd5e1; border-radius:8px; padding:10px; background:#f8fafc;">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
                 <strong>${al.nome} → ${labelDest} (${numAlunoOuPai})</strong>
