@@ -2343,13 +2343,17 @@
         erroEl.innerText = "Aguarde 2 segundos a conexão com o Firebase carregar e clique novamente.";
         return;
       }
-      try {
+            try {
         await fbAuth.signInWithEmailAndPassword(email, senha);
+      } catch (err) {
+        erroEl.innerText = "E-mail ou senha inválidos. Verifique no Firebase Authentication.";
+      }
+    }
 
-
-       function sairFirebase() {
+    function sairFirebase() {
       if (fbAuth && confirm("Deseja sair da sua conta?")) fbAuth.signOut();
     }
+
 
     function abrirModalLote() {
       document.getElementById("lote-metodo").value = document.getElementById("select-metodo").value;
