@@ -626,10 +626,14 @@
 
       <div style="background:#f0fdf4; border:1px solid #86efac; padding:10px; border-radius:8px; margin-bottom:12px; font-size:0.85rem; color:#166534;">
         <strong>Disparo pelo seu WhatsApp:</strong> Ao clicar em <em>Enviar</em>, o seu WhatsApp abrirá com a mensagem pronta.
-        <div style="margin-top:8px; display:flex; align-items:center; gap:8px;">
-          <label for="filtro-data-aula-d1"><strong>Data da Aula Avaliada:</strong></label>
+                <div style="margin-top:8px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+          <label for="filtro-data-aula-d1"><strong>Data:</strong></label>
           <input type="date" id="filtro-data-aula-d1" onchange="gerarFilaEnviosD1()" style="padding:4px 8px; border-radius:6px; border:1px solid #cbd5e1;">
+          <label style="display:flex; align-items:center; gap:5px; cursor:pointer; font-weight:600;">
+            <input type="checkbox" id="filtro-todas-d1" onchange="gerarFilaEnviosD1()"> Mostrar todas aprovadas
+          </label>
         </div>
+
       </div>
 
      <h4 style="margin:12px 0 6px; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">1️⃣ Aprovadas na Aula → Enviar para CCB</h4>
@@ -1231,11 +1235,13 @@
     }
 
        function gerarFilaEnviosD1() {
-      const dataAlvo = document.getElementById("filtro-data-aula-d1").value;
+            const dataAlvo = normalizarDataISO(document.getElementById("filtro-data-aula-d1").value);
+      const mostrarTodas = document.getElementById("filtro-todas-d1") && document.getElementById("filtro-todas-d1").checked;
       const boxItem1 = document.getElementById("lista-envios-item1");
       const boxItem2 = document.getElementById("lista-envios-item2");
       boxItem1.innerHTML = "";
       boxItem2.innerHTML = "";
+
 
       let totalItem1 = 0;
       let totalItem2 = 0;
@@ -1280,23 +1286,27 @@
           let encontrouAprovadaNesteMetodo = false;
           let ultimaAprovadaIdx = -1;
 
-          listaOrdenada.forEach((entry, idx) => {
+                   listaOrdenada.forEach((entry, idx) => {
             const item = entry.reg;
             if (!item) return;
             const status = (item.status || item.situacao || "").toLowerCase();
-            const dataReg = item.data || "";
+            const dataEncontrada = item.data || item.dataAprovacao || item.dataAvaliacao || item.dataAula || item.dt || "";
+            const dataRegISO = normalizarDataISO(dataEncontrada);
 
-            if (status === "aprovado" && dataReg === dataAlvo) {
+            const dataValida = mostrarTodas || !dataRegISO || dataRegISO === dataAlvo;
+
+            if (status === "aprovado" && dataValida) {
               encontrouAprovadaNesteMetodo = true;
               ultimaAprovadaIdx = idx;
-              aprovadasOntem.push({
+              aprovadasNaData.push({
                 metodo: obterNomeMetodoCompleto(metodoKey),
-                data: formatarDataBR(dataReg),
+                data: formatarDataBR(dataRegISO || dataAlvo),
                 pagina: item.pagina || entry.pagina || "-",
                 licao: item.exNome || item.licao || entry.licao || "-"
               });
             }
           });
+
 
           // Busca a próxima lição pendente logo após a última aprovada daquele dia
           if (encontrouAprovadaNesteMetodo) {
@@ -1517,12 +1527,13 @@ Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
       renderizarLicoes();
     }
 
-    function definirNotaPilar(itemId, exIdx, exNome, pilarKey, nota) {
+      function definirNotaPilar(itemId, exIdx, exNome, pilarKey, nota) {
       const met = document.getElementById("select-metodo").value;
       const item = CATALOGO_METODOS[met].find(x => x.id === itemId);
       const reg = garantirRegistro(item, exIdx, exNome);
       reg[pilarKey] = nota > 0 ? nota : 3;
       if (reg.status === "Pendente") reg.status = reg[pilarKey] >= 4 ? "Aprovado" : "Repassar";
+      if (!reg.data) reg.data = obterDataHojeLocalISO();
       localStorage.setItem("ccb_db_v2", JSON.stringify(db));
       renderizarLicoes();
     }
