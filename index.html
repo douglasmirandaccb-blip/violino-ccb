@@ -1234,7 +1234,7 @@
       document.getElementById("modal-envios-d1").classList.remove("open");
     }
 
-           function gerarFilaEnviosD1() {
+        function gerarFilaEnviosD1() {
       const dataAlvo = normalizarDataISO(document.getElementById("filtro-data-aula-d1").value);
       const mostrarTodas = document.getElementById("filtro-todas-d1") && document.getElementById("filtro-todas-d1").checked;
       const boxItem1 = document.getElementById("lista-envios-item1");
@@ -1245,107 +1245,92 @@
       let totalItem1 = 0;
       let totalItem2 = 0;
 
+      // Mapeia todas as opções do select-metodo (nome -> chave do CATALOGO_METODOS)
+      const mapaNomeParaChave = {};
+      const selMet = document.getElementById("select-metodo");
+      if (selMet) {
+        Array.from(selMet.options).forEach(opt => {
+          const nomeLimpo = opt.text.split("—")[0].trim();
+          mapaNomeParaChave[nomeLimpo] = opt.value;
+          mapaNomeParaChave[opt.text.trim()] = opt.value;
+        });
+      }
+
       alunos.forEach(al => {
         const registrosAluno = (typeof db !== "undefined" && db[al.id]) ? db[al.id] : {};
         const aprovadasAula = [];
         const proximasEstudar = [];
+        const chavesMetodosAprovados = new Set();
 
-        // Descobre se os registros estão agrupados por método (db[al.id][metodo][chave]) ou direto (db[al.id][chave])
-        const chavesRaiz = Object.keys(registrosAluno);
-        const gruposPorMetodo = {};
+        // 1. Varre todos os registros salvos do aluno (db[al.id][regKey])
+        Object.keys(registrosAluno).forEach(regKey => {
+          const item = registrosAluno[regKey];
+          if (!item || typeof item !== "object") return;
 
-        chavesRaiz.forEach(k => {
-          const val = registrosAluno[k];
-          if (!val || typeof val !== "object") return;
-          // Se o objeto já possui status/notas, não é um grupo de método, é o registro direto
-          if ("status" in val || "situacao" in val || "afinado" in val || "ritmo" in val) {
-            const met = val.metodo || "geral";
-            if (!gruposPorMetodo[met]) gruposPorMetodo[met] = {};
-            gruposPorMetodo[met][k] = val;
-          } else {
-            gruposPorMetodo[k] = val;
-          }
-        });
+          const statusStr = String(item.status || "").toLowerCase();
+          const isAprovado = statusStr === "aprovado" || item.check === true;
+          if (!isAprovado) return;
 
-        Object.keys(gruposPorMetodo).forEach(metodoKey => {
-          const mapaLicoes = gruposPorMetodo[metodoKey];
-          const listaOrdenada = [];
+          const dataRegISO = normalizarDataISO(item.data || "");
+          const dataValida = mostrarTodas || !dataRegISO || dataRegISO === dataAlvo;
+          if (!dataValida) return;
 
-          if (typeof CATALOGO_METODOS !== "undefined" && Array.isArray(CATALOGO_METODOS[metodoKey])) {
-            CATALOGO_METODOS[metodoKey].forEach(pagItem => {
-              const exs = Array.isArray(pagItem.exercicios) ? pagItem.exercicios : [pagItem.licao || pagItem.titulo || "Exercício"];
-              exs.forEach((exNome, exIdx) => {
-                const chave = pagItem.id + "_" + exIdx;
-                listaOrdenada.push({
-                  chave,
-                  pagina: pagItem.pagina || pagItem.pag || "-",
-                  licao: exNome,
-                  reg: mapaLicoes[chave] || null
-                });
-              });
-            });
-          }
+          const metNomeSalvo = (item.metodo || "Método").trim();
+          const chaveCatalogo = mapaNomeParaChave[metNomeSalvo] || metNomeSalvo;
+          chavesMetodosAprovados.add(chaveCatalogo + "|||" + metNomeSalvo);
 
-          // Garante também qualquer chave salva que não tenha batido no catálogo
-          Object.keys(mapaLicoes).forEach(chave => {
-            if (!listaOrdenada.some(x => x.chave === chave)) {
-              const r = mapaLicoes[chave];
-              listaOrdenada.push({
-                chave,
-                pagina: r.pagina || r.pag || "-",
-                licao: r.exNome || r.licao || chave,
-                reg: r
-              });
-            }
+          // Extrai o nome do exercício de "Título (Exercício)"
+          let nomeLicao = item.titulo || regKey;
+          const matchParen = nomeLicao.match(/\(([^)]+)\)$/);
+          if (matchParen) nomeLicao = matchParen[1];
+
+          aprovadasAula.push({
+            metodo: obterNomeMetodoCompleto(chaveCatalogo) !== chaveCatalogo ? obterNomeMetodoCompleto(chaveCatalogo) : metNomeSalvo,
+            data: formatarDataBR(dataRegISO || dataAlvo),
+            pagina: item.pagina || "-",
+            licao: nomeLicao
           });
-
-          let encontrouAprovadaNesteMetodo = false;
-          let ultimaAprovadaIdx = -1;
-
-          listaOrdenada.forEach((entry, idx) => {
-            const item = entry.reg;
-            if (!item || typeof item !== "object") return;
-
-            const statusStr = String(item.status || item.situacao || "").toLowerCase();
-            const isAprovado = statusStr.includes("aprov");
-
-            const dataEncontrada = item.data || item.dataAprovacao || item.dataAvaliacao || item.dataAula || item.dt || "";
-            const dataRegISO = normalizarDataISO(dataEncontrada);
-            const dataValida = mostrarTodas || !dataRegISO || dataRegISO === dataAlvo;
-
-            if (isAprovado && dataValida) {
-              encontrouAprovadaNesteMetodo = true;
-              ultimaAprovadaIdx = idx;
-              aprovadasAula.push({
-                metodo: obterNomeMetodoCompleto(metodoKey),
-                data: formatarDataBR(dataRegISO || dataAlvo),
-                pagina: item.pagina || entry.pagina || "-",
-                licao: item.exNome || item.licao || entry.licao || "-"
-              });
-            }
-          });
-
-          if (encontrouAprovadaNesteMetodo) {
-            for (let i = ultimaAprovadaIdx + 1; i < listaOrdenada.length; i++) {
-              const prox = listaOrdenada[i];
-              const statusProx = prox.reg ? String(prox.reg.status || prox.reg.situacao || "pendente").toLowerCase() : "pendente";
-              if (!statusProx.includes("aprov")) {
-                proximasEstudar.push({
-                  metodo: obterNomeMetodoCompleto(metodoKey),
-                  pagina: (prox.reg && prox.reg.pagina) || prox.pagina || "-",
-                  licao: (prox.reg && (prox.reg.exNome || prox.reg.licao)) || prox.licao || "-"
-                });
-                break;
-              }
-            }
-          }
         });
 
         if (aprovadasAula.length === 0) return;
 
+        // 2. Para cada método com lição aprovada hoje, busca a PRÓXIMA lição pendente no CATALOGO_METODOS
+        chavesMetodosAprovados.forEach(par => {
+          const [chaveCatalogo, metNomeSalvo] = par.split("|||");
+          const listaCat = (typeof CATALOGO_METODOS !== "undefined" && CATALOGO_METODOS[chaveCatalogo]) ? CATALOGO_METODOS[chaveCatalogo] : null;
+          if (!listaCat) return;
+
+          let encontrouAprovada = false;
+          let achouProxima = false;
+
+          listaCat.forEach(pagItem => {
+            if (achouProxima) return;
+            const exs = Array.isArray(pagItem.exercicios) ? pagItem.exercicios : [pagItem.titulo];
+            exs.forEach((exNome, exIdx) => {
+              if (achouProxima) return;
+              const regKey = pagItem.id + "_" + exIdx;
+              const reg = registrosAluno[regKey];
+              const isAprov = reg && (String(reg.status || "").toLowerCase() === "aprovado" || reg.check === true);
+
+              if (isAprov) {
+                encontrouAprovada = true;
+              } else if (encontrouAprovada && !isAprov) {
+                proximasEstudar.push({
+                  metodo: obterNomeMetodoCompleto(chaveCatalogo) !== chaveCatalogo ? obterNomeMetodoCompleto(chaveCatalogo) : metNomeSalvo,
+                  pagina: pagItem.pagina || "-",
+                  licao: `${pagItem.titulo} (${exNome})`
+                });
+                achouProxima = true;
+              }
+            });
+          });
+        });
+
         const instrumento = al.instrumento || "Violino";
 
-        // ITEM 1: Enviar para CCB (ou se não tiver CCB marcado, mostra mesmo assim com aviso se tiver envio)
+        // =====================================================
+        // ITEM 1: Enviar para CCB (Contato Envio = "CCB")
+        // =====================================================
         const numCCB = ((al.tipoEnvio === "ccb" || al.tipoEnvio === "outro") && al.envio) ? al.envio.replace(/\D/g, "") : "";
         if (numCCB) {
           totalItem1++;
@@ -1375,7 +1360,9 @@ Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
             </div>`;
         }
 
+        // =====================================================
         // ITEM 2: Próximas Lições Pendentes → Aluno ou Pai
+        // =====================================================
         let numAlunoOuPai = "";
         let labelDest = "";
         if (al.tipoEnvio === "responsavel" && (al.envio || al.telPais)) {
@@ -1421,12 +1408,13 @@ Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
       });
 
       if (totalItem1 === 0) {
-        boxItem1.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Nenhuma lição aprovada encontrada para CCB (verifique se na ficha do aluno o Contato Envio está como "CCB" com número preenchido).</p>`;
+        boxItem1.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Nenhuma lição aprovada nessa data com contato CCB cadastrado.</p>`;
       }
       if (totalItem2 === 0) {
-        boxItem2.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Nenhuma lição aprovada encontrada com celular de Aluno ou Responsável cadastrado na ficha.</p>`;
+        boxItem2.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Nenhum aluno com lição aprovada nessa data e celular cadastrado.</p>`;
       }
     }
+
 
     function fecharModalLicao() { document.getElementById("modal-licao").classList.remove("open"); }
 
@@ -1525,14 +1513,20 @@ Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
       const reg = garantirRegistro(item, exIdx, exNome);
       reg[campo] = valor;
       if (campo === "check") {
-        reg.status = valor ? "Aprovado" : "Pendente";
-        if (valor) PILARES_LISTA.forEach(p => { if (!reg[p.key] || reg[p.key] === 3) reg[p.key] = 5; });
+      reg.status = valor ? "Aprovado" : "Pendente";
+      if (valor) {
+      reg.data = obterDataHojeLocalISO();
+      PILARES_LISTA.forEach(p => { if (!reg[p.key] || reg[p.key] === 3) reg[p.key] = 5; });
+        }
+      }
+      if (campo === "status" && valor === "Aprovado") {
+        reg.data = obterDataHojeLocalISO();
       }
       localStorage.setItem("ccb_db_v2", JSON.stringify(db));
       if (reRender) renderizarLicoes();
     }
 
-        function toggleAvaliacaoExercicio(itemId, exIdx) {
+      function toggleAvaliacaoExercicio(itemId, exIdx) {
       const chave = itemId + "_" + exIdx;
       pilarAberto = (pilarAberto === chave) ? null : chave;
       renderizarLicoes();
