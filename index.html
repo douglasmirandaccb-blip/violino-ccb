@@ -2289,19 +2289,8 @@
       } catch (e) {
         if (erroEl) erroEl.innerHTML = 'Falha ao conectar na nuvem. <button type="button" onclick="document.getElementById(\'tela-login\').style.display=\'none\'" style="margin-top:8px; padding:6px 12px; cursor:pointer;">Entrar Offline</button>';
         return;
-      }    async function iniciarComFirebase() {
-      init();
-      const erroEl = document.getElementById("login-erro");
-      try {
-        const baseFb = ["https", ":"].join("") + "//" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.2/";
-        await carregarScript(baseFb + "firebase-app-compat.js");
-        await carregarScript(baseFb + "firebase-auth-compat.js");
-        await carregarScript(baseFb + "firebase-firestore-compat.js");
-      } catch (e) {
-        if (erroEl) erroEl.innerHTML = 'Falha ao conectar na nuvem. <button type="button" onclick="document.getElementById(\'tela-login\').style.display=\'none\'" style="margin-top:8px; padding:6px 12px; cursor:pointer;">Entrar Offline</button>';
-        return;
-      }
-
+      }    
+          
       if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       fbAuth = firebase.auth();
       fbDb = firebase.firestore();
