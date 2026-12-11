@@ -1119,7 +1119,7 @@
 
     function trocarAluno() { alunoId = document.getElementById("select-aluno").value; atualizarCabecalhoAluno(); renderizarLicoes(); atualizarDashboard(); atualizarPreviaHistorico(); }
 
-        function sincronizarContatoEnvio() {
+       function sincronizarContatoEnvio() {
       const tipo = document.getElementById("cad-tipo-envio").value;
       const telAluno = document.getElementById("cad-tel").value.trim();
       const telPais = document.getElementById("cad-tel-pais").value.trim();
@@ -1132,9 +1132,35 @@
       }
     }
 
-        function abrirModalAluno(editar) {
+    function obterDataHojeLocalISO() {
+      const d = new Date();
+      const ano = d.getFullYear();
+      const mes = String(d.getMonth() + 1).padStart(2, "0");
+      const dia = String(d.getDate()).padStart(2, "0");
+      return `${ano}-${mes}-${dia}`;
+    }
+
+    function normalizarDataISO(valor) {
+      if (!valor) return "";
+      const limpo = String(valor).trim();
+      if (limpo.includes("/")) {
+        const partes = limpo.split("/");
+        if (partes.length === 3) {
+          return `${partes[2]}-${partes[1].padStart(2, "0")}-${partes[0].padStart(2, "0")}`;
+        }
+      }
+      return limpo.slice(0, 10);
+    }
+
+    function formatarDataBR(iso) {
+      if (!iso || !iso.includes("-")) return iso || "";
+      const [ano, mes, dia] = iso.slice(0, 10).split("-");
+      return `${dia}/${mes}/${ano}`;
+    }
+
+    function abrirModalAluno(editar) {
       editandoAluno = editar;
-      const hoje = new Date().toISOString().split('T')[0];
+      const hoje = obterDataHojeLocalISO();
       const a = editar
         ? alunos.find(x => x.id === alunoId)
         : { dataCadastro: hoje, nome: "", instrumento: "Violino", nasc: "", tel: "", comum: "", pais: "", telPais: "", tipoEnvio: "aluno", envio: "" };
@@ -1172,7 +1198,7 @@
 
       const dados = {
         id: editandoAluno ? alunoId : "al_" + Date.now(),
-        dataCadastro: document.getElementById("cad-data").value || new Date().toISOString().split('T')[0],
+        dataCadastro: document.getElementById("cad-data").value || obterDataHojeLocalISO(),
         nome,
         instrumento: document.getElementById("cad-instrumento").value || "Violino",
         nasc: document.getElementById("cad-nasc").value,
@@ -1188,55 +1214,56 @@
       else { alunos.push(dados); alunoId = dados.id; }
 
       localStorage.setItem("ccb_alunos_v2", JSON.stringify(alunos));
-      fecharModalAluno(); init();
+      if (typeof salvarNaNuvem === "function") salvarNaNuvem();
+      fecharModalAluno();
+      init();
     }
 
-       function excluirAlunoAtual() {
+    function excluirAlunoAtual() {
       if (alunos.length <= 1) return alert("Mantenha ao menos um aluno cadastrado.");
-      if (confirm("Deseja excluir este aluno e todo o histórico dele?")) { alunos = alunos.filter(x => x.id !== alunoId); delete db[alunoId]; localStorage.setItem("ccb_alunos_v2", JSON.stringify(alunos)); localStorage.setItem("ccb_db_v2", JSON.stringify(db)); alunoId = alunos[0].id; fecharModalAluno(); init(); }
+      if (confirm("Deseja excluir este aluno e todo o histórico dele?")) {
+        alunos = alunos.filter(x => x.id !== alunoId);
+        delete db[alunoId];
+        localStorage.setItem("ccb_alunos_v2", JSON.stringify(alunos));
+        localStorage.setItem("ccb_db_v2", JSON.stringify(db));
+        if (typeof salvarNaNuvem === "function") salvarNaNuvem();
+        alunoId = alunos[0].id;
+        fecharModalAluno();
+        init();
+      }
     }
 
-    // =========================================================
-    // CENTRAL DE ENVIOS WHATSAPP D+1 (ITENS 1 E 2)
-    // =========================================================
     const NOMES_COMPLETOS_METODOS = {
-      laoureux1: "Método Prático para Violino - Nicolas Laoureux (Volume 1)",
-      laoureux3: "Método Prático para Violino - Nicolas Laoureux (Volume 3)",
-      sitt1: "20 Estudos para Violino - Hans Sitt (Op. 32 - Livro 1)",
-      ccb: "Método de Violino - Congregação Cristã no Brasil (CCB)",
-      msa: "MSA - Método Simplificado de Aprendizagem Musical (CCB)"
+      msa: "MSA — Método Simplificado de Aprendizagem Musical (CCB)",
+      ccb: "Método para Violino — Congregação Cristã no Brasil (CCB)",
+      laoureux1: "Método Prático para Violino — Nicolas Laoureux (Volume 1)",
+      laoureux3: "Método Prático para Violino — Nicolas Laoureux (Volume 3)",
+      sitt1: "20 Estudos para Violino — Hans Sitt (Op. 32 - Book 1)",
+      hinario5: "Hinário nº 5 (480 Hinos)"
     };
 
     function obterNomeMetodoCompleto(chaveMetodo) {
       if (!chaveMetodo) return "Método";
       if (NOMES_COMPLETOS_METODOS[chaveMetodo]) return NOMES_COMPLETOS_METODOS[chaveMetodo];
-      if (typeof METODOS !== "undefined" && METODOS[chaveMetodo]) {
-        return METODOS[chaveMetodo].nome || METODOS[chaveMetodo].titulo || chaveMetodo;
-      }
       return chaveMetodo;
     }
 
-    function formatarDataBR(iso) {
-      if (!iso || !iso.includes("-")) return iso || "";
-      const [ano, mes, dia] = iso.split("-");
-      return `${dia}/${mes}/${ano}`;
-    }
-
-      function abrirModalEnviosD1() {
-      const hojeISO = new Date().toISOString().split("T")[0];
-      document.getElementById("filtro-data-aula-d1").value = hojeISO;
+    function abrirModalEnviosD1() {
+      document.getElementById("filtro-data-aula-d1").value = obterDataHojeLocalISO();
       document.getElementById("modal-envios-d1").classList.add("open");
       gerarFilaEnviosD1();
     }
-
 
     function fecharModalEnviosD1() {
       document.getElementById("modal-envios-d1").classList.remove("open");
     }
 
+
         function gerarFilaEnviosD1() {
       const dataAlvo = normalizarDataISO(document.getElementById("filtro-data-aula-d1").value);
-      const mostrarTodas = document.getElementById("filtro-todas-d1") && document.getElementById("filtro-todas-d1").checked;
+      const checkTodas = document.getElementById("filtro-todas-d1");
+      const mostrarTodas = checkTodas ? checkTodas.checked : false;
+
       const boxItem1 = document.getElementById("lista-envios-item1");
       const boxItem2 = document.getElementById("lista-envios-item2");
       boxItem1.innerHTML = "";
@@ -1245,7 +1272,6 @@
       let totalItem1 = 0;
       let totalItem2 = 0;
 
-      // Mapeia todas as opções do select-metodo (nome -> chave do CATALOGO_METODOS)
       const mapaNomeParaChave = {};
       const selMet = document.getElementById("select-metodo");
       if (selMet) {
@@ -1262,7 +1288,6 @@
         const proximasEstudar = [];
         const chavesMetodosAprovados = new Set();
 
-        // 1. Varre todos os registros salvos do aluno (db[al.id][regKey])
         Object.keys(registrosAluno).forEach(regKey => {
           const item = registrosAluno[regKey];
           if (!item || typeof item !== "object") return;
@@ -1279,7 +1304,6 @@
           const chaveCatalogo = mapaNomeParaChave[metNomeSalvo] || metNomeSalvo;
           chavesMetodosAprovados.add(chaveCatalogo + "|||" + metNomeSalvo);
 
-          // Extrai o nome do exercício de "Título (Exercício)"
           let nomeLicao = item.titulo || regKey;
           const matchParen = nomeLicao.match(/\(([^)]+)\)$/);
           if (matchParen) nomeLicao = matchParen[1];
@@ -1294,7 +1318,6 @@
 
         if (aprovadasAula.length === 0) return;
 
-        // 2. Para cada método com lição aprovada hoje, busca a PRÓXIMA lição pendente no CATALOGO_METODOS
         chavesMetodosAprovados.forEach(par => {
           const [chaveCatalogo, metNomeSalvo] = par.split("|||");
           const listaCat = (typeof CATALOGO_METODOS !== "undefined" && CATALOGO_METODOS[chaveCatalogo]) ? CATALOGO_METODOS[chaveCatalogo] : null;
@@ -1328,13 +1351,10 @@
 
         const instrumento = al.instrumento || "Violino";
 
-        // =====================================================
-        // ITEM 1: Enviar para CCB (Contato Envio = "CCB")
-        // =====================================================
         const numCCB = ((al.tipoEnvio === "ccb" || al.tipoEnvio === "outro") && al.envio) ? al.envio.replace(/\D/g, "") : "";
         if (numCCB) {
           totalItem1++;
-          let linhasAprovadas = aprovadasAula.map(ap =>
+          const linhasAprovadas = aprovadasAula.map(ap =>
             `• *Instrumento:* ${instrumento}\n  *Método:* ${ap.metodo}\n  *Data:* ${ap.data} | *Página:* ${ap.pagina} | *Lição:* ${ap.licao}`
           ).join("\n\n");
 
@@ -1360,9 +1380,6 @@ Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
             </div>`;
         }
 
-        // =====================================================
-        // ITEM 2: Próximas Lições Pendentes → Aluno ou Pai
-        // =====================================================
         let numAlunoOuPai = "";
         let labelDest = "";
         if (al.tipoEnvio === "responsavel" && (al.envio || al.telPais)) {
@@ -1408,10 +1425,10 @@ Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
       });
 
       if (totalItem1 === 0) {
-        boxItem1.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Nenhuma lição aprovada nessa data com contato CCB cadastrado.</p>`;
+        boxItem1.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Nenhuma lição aprovada encontrada para CCB (verifique se na ficha do aluno o Contato Envio está como "CCB" com número preenchido).</p>`;
       }
       if (totalItem2 === 0) {
-        boxItem2.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Nenhum aluno com lição aprovada nessa data e celular cadastrado.</p>`;
+        boxItem2.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Nenhuma lição aprovada encontrada com celular de Aluno ou Responsável cadastrado na ficha.</p>`;
       }
     }
 
