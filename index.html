@@ -1101,20 +1101,22 @@
       renderizarLicoes();
     }
 
-    function atualizarCabecalhoAluno() {
+      function atualizarCabecalhoAluno() {
       const a = alunos.find(x => x.id === alunoId) || alunos[0];
-      const numLimpo = (a.tel || a.telPais || "").replace(/\D/g, "");
+      const numLimpo = (a.envio || a.tel || a.telPais || "").replace(/\D/g, "");
       const link = document.getElementById("link-whatsapp");
       if (numLimpo.length >= 10) {
-        link.href = `https://wa.me{numLimpo}?text=${encodeURIComponent("Olá! Paz de Deus. Segue o acompanhamento das aulas de violino de " + a.nome + ":")}`;
+        const telWa = numLimpo.startsWith("55") ? numLimpo : "55" + numLimpo;
+        link.href = `https://whatsapp.com{telWa}&text=${encodeURIComponent("Paz de Deus, tudo bem? Segue o acompanhamento das aulas de " + (a.instrumento || "Violino") + " de " + a.nome + ":")}`;
         link.classList.remove("disabled");
       } else { link.href = "#"; link.classList.add("disabled"); }
       const info = [];
+      if (a.instrumento) info.push("🎻 " + a.instrumento);
       if (a.nasc) info.push("🎂 Nasc: " + a.nasc.split("-").reverse().join("/"));
-      if (a.tel) info.push("📱 Tel: " + a.tel);
-      if (a.pais) info.push("👨‍👩‍👦 Pais: " + a.pais + (a.telPais ? " (" + a.telPais + ")" : ""));
-      if (a.end) info.push("📍 " + a.end);
-      document.getElementById("aluno-resumo-info").innerHTML = info.length ? info.map(i => `<span>${i}</span>`).join("") : "<span>Toque em ✏️ para completar a ficha do aluno (WhatsApp, pais e endereço).</span>";
+      if (a.tel) info.push("📱 Cel: " + a.tel);
+      if (a.pais) info.push("👨‍👩‍👦 Pais/Resp: " + a.pais + (a.telPais ? " (" + a.telPais + ")" : ""));
+      if (a.comum || a.end) info.push("⛪ Comum: " + (a.comum || a.end));
+      document.getElementById("aluno-resumo-info").innerHTML = info.length ? info.map(i => `<span>${i}</span>`).join("") : "<span>Toque em ✏️ para completar a ficha do aluno.</span>";
     }
 
     function trocarAluno() { alunoId = document.getElementById("select-aluno").value; atualizarCabecalhoAluno(); renderizarLicoes(); atualizarDashboard(); atualizarPreviaHistorico(); }
@@ -1214,7 +1216,7 @@
       else { alunos.push(dados); alunoId = dados.id; }
 
       localStorage.setItem("ccb_alunos_v2", JSON.stringify(alunos));
-      if (typeof salvarNaNuvem === "function") salvarNaNuvem();
+      if (typeof enviarDadosParaNuvem === "function") enviarDadosParaNuvem();
       fecharModalAluno();
       init();
     }
@@ -1226,20 +1228,19 @@
         delete db[alunoId];
         localStorage.setItem("ccb_alunos_v2", JSON.stringify(alunos));
         localStorage.setItem("ccb_db_v2", JSON.stringify(db));
-        if (typeof salvarNaNuvem === "function") salvarNaNuvem();
+        if (typeof enviarDadosParaNuvem === "function") enviarDadosParaNuvem();
         alunoId = alunos[0].id;
         fecharModalAluno();
         init();
-      }
-    }
 
-    const NOMES_COMPLETOS_METODOS = {
-      msa: "MSA — Método Simplificado de Aprendizagem Musical (CCB)",
-      ccb: "Método para Violino — Congregação Cristã no Brasil (CCB)",
-      laoureux1: "Método Prático para Violino — Nicolas Laoureux (Volume 1)",
-      laoureux3: "Método Prático para Violino — Nicolas Laoureux (Volume 3)",
-      sitt1: "20 Estudos para Violino — Hans Sitt (Op. 32 - Book 1)",
-      hinario5: "Hinário nº 5 (480 Hinos)"
+
+       const NOMES_COMPLETOS_METODOS = {
+      MSA: "MSA — Método Simplificado de Aprendizagem Musical (CCB)",
+      VIOLINO_CCB: "Método para Violino — Congregação Cristã no Brasil (CCB)",
+      LAOUREUX_1: "Método Prático para Violino — Nicolas Laoureux (Volume 1)",
+      LAOUREUX_3: "Método Prático para Violino — Nicolas Laoureux (Volume 3)",
+      HANS_SITT_1: "20 Estudos para Violino — Hans Sitt (Op. 32 - Book 1)",
+      HINARIO_5: "Hinário nº 5 (480 Hinos)"
     };
 
     function obterNomeMetodoCompleto(chaveMetodo) {
@@ -1258,8 +1259,7 @@
       document.getElementById("modal-envios-d1").classList.remove("open");
     }
 
-
-        function gerarFilaEnviosD1() {
+    function gerarFilaEnviosD1() {
       const dataAlvo = normalizarDataISO(document.getElementById("filtro-data-aula-d1").value);
       const checkTodas = document.getElementById("filtro-todas-d1");
       const mostrarTodas = checkTodas ? checkTodas.checked : false;
@@ -1301,7 +1301,14 @@
           if (!dataValida) return;
 
           const metNomeSalvo = (item.metodo || "Método").trim();
-          const chaveCatalogo = mapaNomeParaChave[metNomeSalvo] || metNomeSalvo;
+          let chaveCatalogo = mapaNomeParaChave[metNomeSalvo] || metNomeSalvo;
+          if (regKey.startsWith("MSA_")) chaveCatalogo = "MSA";
+          else if (regKey.startsWith("VCCB_")) chaveCatalogo = "VIOLINO_CCB";
+          else if (regKey.startsWith("L1_")) chaveCatalogo = "LAOUREUX_1";
+          else if (regKey.startsWith("L3_")) chaveCatalogo = "LAOUREUX_3";
+          else if (regKey.startsWith("HS1_")) chaveCatalogo = "HANS_SITT_1";
+          else if (regKey.startsWith("HINO_")) chaveCatalogo = "HINARIO_5";
+
           chavesMetodosAprovados.add(chaveCatalogo + "|||" + metNomeSalvo);
 
           let nomeLicao = item.titulo || regKey;
@@ -1328,7 +1335,7 @@
 
           listaCat.forEach(pagItem => {
             if (achouProxima) return;
-            const exs = Array.isArray(pagItem.exercicios) ? pagItem.exercicios : [pagItem.titulo];
+            const exs = obterExerciciosDaPagina(pagItem);
             exs.forEach((exNome, exIdx) => {
               if (achouProxima) return;
               const regKey = pagItem.id + "_" + exIdx;
@@ -1351,6 +1358,7 @@
 
         const instrumento = al.instrumento || "Violino";
 
+        // ITEM 1: Enviar para CCB
         const numCCB = ((al.tipoEnvio === "ccb" || al.tipoEnvio === "outro") && al.envio) ? al.envio.replace(/\D/g, "") : "";
         if (numCCB) {
           totalItem1++;
@@ -1358,14 +1366,15 @@
             `• *Instrumento:* ${instrumento}\n  *Método:* ${ap.metodo}\n  *Data:* ${ap.data} | *Página:* ${ap.pagina} | *Lição:* ${ap.licao}`
           ).join("\n\n");
 
-          const textoMsg1 =
-`Paz Deus, tudo bem?
-
-Seguem lição do Aluno: *${al.nome}*
-
-${linhasAprovadas}
-
-Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
+          const textoMsg1 = [
+            "Paz Deus, tudo bem?",
+            "",
+            `Seguem lição do Aluno: *${al.nome}*`,
+            "",
+            linhasAprovadas,
+            "",
+            "Atenciosamente professor Douglas Miranda e Deus Abençoe."
+          ].join("\n");
 
           const telWa1 = numCCB.startsWith("55") ? numCCB : "55" + numCCB;
           const urlWa1 = `https://whatsapp.com{telWa1}&text=${encodeURIComponent(textoMsg1)}`;
@@ -1380,6 +1389,7 @@ Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
             </div>`;
         }
 
+        // ITEM 2: Próximas Lições Pendentes → Aluno ou Pai
         let numAlunoOuPai = "";
         let labelDest = "";
         if (al.tipoEnvio === "responsavel" && (al.envio || al.telPais)) {
@@ -1390,7 +1400,7 @@ Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
           labelDest = "Aluno";
         } else if (al.tel || al.telPais) {
           numAlunoOuPai = (al.tel || al.telPais).replace(/\D/g, "");
-          labelDest = al.tel ? `Aluno` : `Responsável (${al.pais || "Pai/Mãe"})`;
+          labelDest = al.tel ? "Aluno" : `Responsável (${al.pais || "Pai/Mãe"})`;
         }
 
         if (numAlunoOuPai) {
@@ -1399,16 +1409,17 @@ Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
             ? proximasEstudar.map(p => `   - *${p.metodo}* — Página: ${p.pagina} | Lição: ${p.licao}`).join("\n")
             : "   - Revisar lições anteriores e aguardar novas orientações.";
 
-          const textoMsg2 =
-`Paz Deus. tudo bem?
-Seguem próximas lições para estudar:
-
-*1. Aquecimento:* cordas soltas em semibreve, mínima, semínima e colcheia. Usar metrônomo sempre!
-*2. Estudar escalas:* semibreve, mínima, semínima e colcheias.
-*3. Métodos:*
-${listaMetodosEstudo}
-
-Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
+          const textoMsg2 = [
+            "Paz Deus. tudo bem?",
+            "Seguem próximas lições para estudar:",
+            "",
+            "*1. Aquecimento:* cordas soltas em semibreve, mínima, semínima e colcheia. Usar metrônomo sempre!",
+            "*2. Estudar escalas:* semibreve, mínima, semínima e colcheias.",
+            "*3. Métodos:*",
+            listaMetodosEstudo,
+            "",
+            "Atenciosamente professor Douglas Miranda e Deus Abençoe."
+          ].join("\n");
 
           const telWa2 = numAlunoOuPai.startsWith("55") ? numAlunoOuPai : "55" + numAlunoOuPai;
           const urlWa2 = `https://whatsapp.com{telWa2}&text=${encodeURIComponent(textoMsg2)}`;
@@ -1431,6 +1442,7 @@ Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
         boxItem2.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Nenhuma lição aprovada encontrada com celular de Aluno ou Responsável cadastrado na ficha.</p>`;
       }
     }
+
 
 
     function fecharModalLicao() { document.getElementById("modal-licao").classList.remove("open"); }
