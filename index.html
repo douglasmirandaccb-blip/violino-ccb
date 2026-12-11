@@ -2288,8 +2288,30 @@
       } catch (e) {
         if (erroEl) erroEl.innerHTML = 'Falha ao conectar na nuvem. <button type="button" onclick="document.getElementById(\'tela-login\').style.display=\'none\'" style="margin-top:8px; padding:6px 12px; cursor:pointer;">Entrar Offline</button>';
         return;
+      }    async function iniciarComFirebase() {
+      init();
+      const erroEl = document.getElementById("login-erro");
+      try {
+        const baseFb = ["https", ":"].join("") + "//" + ["www", "gstatic", "com"].join(".") + "/firebasejs/10.12.2/";
+        await carregarScript(baseFb + "firebase-app-compat.js");
+        await carregarScript(baseFb + "firebase-auth-compat.js");
+        await carregarScript(baseFb + "firebase-firestore-compat.js");
+      } catch (e) {
+        if (erroEl) erroEl.innerHTML = 'Falha ao conectar na nuvem. <button type="button" onclick="document.getElementById(\'tela-login\').style.display=\'none\'" style="margin-top:8px; padding:6px 12px; cursor:pointer;">Entrar Offline</button>';
+        return;
       }
 
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      fbAuth = firebase.auth();
+      fbDb = firebase.firestore();
+
+      fbAuth.onAuthStateChanged(user => {
+        usuarioAtual = user;
+        const telaLogin = document.getElementById("tela-login");
+        if (!user) {
+          if (telaLogin) telaLogin.style.display = "flex";
+          return;
+        }
         if (telaLogin) telaLogin.style.display = "none";
         const badge = document.getElementById("status-nuvem");
         if (badge) badge.innerText = "☁️ Sincronizado";
@@ -2311,27 +2333,24 @@
               db = JSON.parse(dados.avaliacoes);
               _setItemOriginal("ccb_db_v2", dados.avaliacoes);
             }
-                          if (dados.catalogo) {
+            if (dados.catalogo) {
               const catNuvem = JSON.parse(dados.catalogo);
               Object.assign(CATALOGO_METODOS, catNuvem);
               CATALOGO_METODOS.MSA = MSA_ATUALIZADO;
               CATALOGO_METODOS.LAOUREUX_1 = LAOUREUX_1_ATUALIZADO;
               CATALOGO_METODOS.LAOUREUX_3 = LAOUREUX_3_ATUALIZADO;
-
               _setItemOriginal("ccb_catalogo_custom", JSON.stringify(CATALOGO_METODOS));
-            
-
             }
             init();
-
             atualizarDashboard();
             atualizarPreviaHistorico();
           } finally {
             salvandoRemoto = false;
           }
         });
-     
+      });
     }
+
 
      async function fazerLoginFirebase() {
       const email = document.getElementById("login-email").value.trim();
