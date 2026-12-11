@@ -631,10 +631,12 @@
         </div>
       </div>
 
-      <h4 style="margin:12px 0 6px; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">1️⃣ Aprovadas D+1 → Enviar para "Outro Número"</h4>
+     <h4 style="margin:12px 0 6px; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">1️⃣ Aprovadas D+1 → Enviar para CCB</h4>
+
       <div id="lista-envios-item1" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;"></div>
 
       <h4 style="margin:12px 0 6px; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">2️⃣ Próximas Lições Pendentes → Enviar para Aluno ou Pai</h4>
+      
       <div id="lista-envios-item2" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
   </div>
@@ -1380,8 +1382,9 @@ Atenciosamente, Professor Douglas Miranda. Deus Abençoe.`;
       });
 
       if (totalItem1 === 0) {
-        boxItem1.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Nenhuma lição aprovada nessa data com "Outro Número" cadastrado.</p>`;
+        boxItem1.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Nenhuma lição aprovada nessa data com contato CCB cadastrado.</p>`;
       }
+
       if (totalItem2 === 0) {
         boxItem2.innerHTML = `<p style="font-size:0.85rem; color:#64748b; margin:0;">Nenhum aluno com lição aprovada nessa data e telefone de aluno/responsável cadastrado.</p>`;
       }
