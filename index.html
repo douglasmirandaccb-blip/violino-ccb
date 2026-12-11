@@ -422,7 +422,7 @@
         <div class="aluno-bar">
         <select id="select-aluno" onchange="trocarAluno()"></select>
         <a id="link-whatsapp" href="#" target="_blank" class="btn-icon btn-whats disabled"><svg class="ico-whats" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg> WhatsApp</a>
-        <button type="button" onclick="abrirModalEnviosD1()" class="btn-icon btn-whats" style="cursor:pointer;">📲 Envios D+1</button>
+        <button type="button" onclick="abrirModalEnviosD1()" class="btn-icon btn-whats" style="cursor:pointer;">📲 Envios da Aula</button>
 
         <button class="btn-icon btn-edit" onclick="abrirModalAluno(true)" title="Editar Ficha">✏️</button>
         <button class="btn-icon btn-add" onclick="abrirModalAluno(false)" title="Novo Aluno">+ Novo</button>
@@ -620,9 +620,10 @@
   <div id="modal-envios-d1" class="modal-overlay">
     <div class="modal-box" style="max-width: 650px; max-height: 90vh; overflow-y: auto;">
       <div class="modal-header">
-        <h3>📲 Central de Envios WhatsApp (D+1)</h3>
+        <h3>📲 Central de Envios da Aula (Hoje)</h3>
         <button class="btn-fechar" onclick="fecharModalEnviosD1()">✕</button>
       </div>
+
       <div style="background:#f0fdf4; border:1px solid #86efac; padding:10px; border-radius:8px; margin-bottom:12px; font-size:0.85rem; color:#166534;">
         <strong>Disparo pelo seu WhatsApp:</strong> Ao clicar em <em>Enviar</em>, o seu WhatsApp abrirá com a mensagem pronta.
         <div style="margin-top:8px; display:flex; align-items:center; gap:8px;">
@@ -631,7 +632,7 @@
         </div>
       </div>
 
-     <h4 style="margin:12px 0 6px; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">1️⃣ Aprovadas D+1 → Enviar para CCB</h4>
+     <h4 style="margin:12px 0 6px; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">1️⃣ Aprovadas na Aula → Enviar para CCB</h4>
 
       <div id="lista-envios-item1" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;"></div>
 
@@ -1217,14 +1218,13 @@
       return `${dia}/${mes}/${ano}`;
     }
 
-    function abrirModalEnviosD1() {
-      const ontem = new Date();
-      ontem.setDate(ontem.getDate() - 1);
-      const ontemISO = ontem.toISOString().split("T")[0];
-      document.getElementById("filtro-data-aula-d1").value = ontemISO;
+      function abrirModalEnviosD1() {
+      const hojeISO = new Date().toISOString().split("T")[0];
+      document.getElementById("filtro-data-aula-d1").value = hojeISO;
       document.getElementById("modal-envios-d1").classList.add("open");
       gerarFilaEnviosD1();
     }
+
 
     function fecharModalEnviosD1() {
       document.getElementById("modal-envios-d1").classList.remove("open");
