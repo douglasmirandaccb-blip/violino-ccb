@@ -539,55 +539,82 @@
       <button class="nav-item" onclick="mudarAba('tab-relatorios', this)"><span>📑</span><small>Relatórios</small></button>
     </nav>
   </div>
-   <div id="modal-aluno" class="modal-overlay">
+    <div id="modal-aluno" class="modal-overlay">
     <div class="modal-box">
       <div class="modal-header">
         <h3 id="titulo-modal-aluno">Cadastrar Novo Aluno</h3>
         <button class="btn-fechar" onclick="fecharModalAluno()">✕</button>
       </div>
-      <div class="campo-bloco">
-        <label class="campo-label">Data de Cadastro *</label>
-        <input type="date" id="cad-data">
+
+      <div style="display:flex; gap:10px;">
+        <div class="campo-bloco" style="flex:1;">
+          <label class="campo-label">Data de Cadastro *</label>
+          <input type="date" id="cad-data">
+        </div>
+        <div class="campo-bloco" style="flex:1;">
+          <label class="campo-label">Nascimento</label>
+          <input type="date" id="cad-nasc">
+        </div>
       </div>
+
       <div class="campo-bloco">
-        <label class="campo-label">Nome Completo do Aluno *</label>
+        <label class="campo-label">Nome Completo *</label>
         <input type="text" id="cad-nome" placeholder="Ex: João Gabriel Silva">
       </div>
-      <div class="campo-bloco">
-        <label class="campo-label">Data de Nascimento</label>
-        <input type="date" id="cad-nasc">
+
+      <div style="display:flex; gap:10px;">
+        <div class="campo-bloco" style="flex:1;">
+          <label class="campo-label">Instrumento *</label>
+          <select id="cad-instrumento" style="width:100%; padding:0.65rem; border:1px solid #cbd5e1; border-radius:8px; background:#fff;">
+            <option value="Violino">Violino</option>
+            <option value="Viola">Viola</option>
+            <option value="Violoncelo">Violoncelo</option>
+          </select>
+        </div>
+        <div class="campo-bloco" style="flex:1.2;">
+          <label class="campo-label" style="display:flex; align-items:center; gap:5px;">
+            <svg style="width:15px; height:15px; fill:#25D366;" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
+            Celular
+          </label>
+          <input type="tel" id="cad-tel" placeholder="Ex: 11999998888" oninput="sincronizarContatoEnvio()">
+        </div>
       </div>
-      <div class="campo-bloco">
-        <label class="campo-label">Contato WhatsApp do Aluno (com DDD)</label>
-        <input type="tel" id="cad-tel" placeholder="Ex: 11999998888" oninput="sincronizarContatoEnvio()">
-      </div>
+
       <div class="campo-bloco">
         <label class="campo-label">Comum Congregação</label>
         <input type="text" id="cad-comum" placeholder="Ex: Central / Polvilho">
       </div>
+
       <div class="campo-bloco">
-        <label class="campo-label">Nome do Pai ou Responsável</label>
+        <label class="campo-label">Pais / Responsável</label>
         <input type="text" id="cad-pais" placeholder="Ex: Marcos Silva e Ana Silva">
       </div>
+
       <div class="campo-bloco">
-        <label class="campo-label">Contato do Pai / Responsável (WhatsApp)</label>
+        <label class="campo-label" style="display:flex; align-items:center; gap:5px;">
+          <svg style="width:15px; height:15px; fill:#25D366;" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 1.856.001 3.598.723 4.907 2.034 1.31 1.311 2.031 3.054 2.03 4.908-.001 3.825-3.113 6.938-6.937 6.938z"/></svg>
+          Celular Responsável
+        </label>
         <input type="tel" id="cad-tel-pais" placeholder="Ex: 11988887777" oninput="sincronizarContatoEnvio()">
       </div>
+
       <div class="campo-bloco">
-        <label class="campo-label">Contato Envio (WhatsApp Principal)</label>
+        <label class="campo-label">Contato Envio</label>
         <div style="display:flex; gap:6px;">
           <select id="cad-tipo-envio" onchange="sincronizarContatoEnvio()" style="max-width:135px; padding:0.65rem; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc;">
             <option value="aluno">Do Aluno</option>
             <option value="responsavel">Do Responsável</option>
-            <option value="outro">Outro Número</option>
+            <option value="ccb">CCB</option>
           </select>
           <input type="tel" id="cad-envio" placeholder="Ex: 11999998888" style="flex:1;">
         </div>
       </div>
-          <button class="btn-salvar" onclick="salvarAluno()">💾 Salvar Ficha do Aluno</button>
+
+      <button class="btn-salvar" onclick="salvarAluno()">💾 Salvar Ficha do Aluno</button>
       <button id="btn-excluir-aluno" onclick="excluirAlunoAtual()" style="width:100%; margin-top:0.5rem; padding:0.65rem; background:none; border:1.5px solid var(--vermelho); color:var(--vermelho); border-radius:8px; font-size:0.88rem; font-weight:700; cursor:pointer;">🗑 Excluir este Aluno</button>
     </div>
   </div>
+
 
   <!-- MODAL CENTRAL DE ENVIOS WHATSAPP D+1 -->
   <div id="modal-envios-d1" class="modal-overlay">
@@ -1098,23 +1125,25 @@
       }
     }
 
-    function abrirModalAluno(editar) {
+        function abrirModalAluno(editar) {
       editandoAluno = editar;
       const hoje = new Date().toISOString().split('T')[0];
       const a = editar
         ? alunos.find(x => x.id === alunoId)
-        : { dataCadastro: hoje, nome: "", nasc: "", tel: "", comum: "", pais: "", telPais: "", tipoEnvio: "aluno", envio: "" };
+        : { dataCadastro: hoje, nome: "", instrumento: "Violino", nasc: "", tel: "", comum: "", pais: "", telPais: "", tipoEnvio: "aluno", envio: "" };
 
       document.getElementById("titulo-modal-aluno").innerText = editar ? "Editar Ficha do Aluno" : "Cadastrar Novo Aluno";
       document.getElementById("cad-data").value = a.dataCadastro || hoje;
       document.getElementById("cad-nome").value = a.nome || "";
+      document.getElementById("cad-instrumento").value = a.instrumento || "Violino";
       document.getElementById("cad-nasc").value = a.nasc || "";
       document.getElementById("cad-tel").value = a.tel || "";
       document.getElementById("cad-comum").value = a.comum || a.end || "";
       document.getElementById("cad-pais").value = a.pais || "";
       document.getElementById("cad-tel-pais").value = a.telPais || "";
 
-      const tipoInferido = a.tipoEnvio || (a.envio && a.envio === a.telPais ? "responsavel" : "aluno");
+      const tipoSalvo = a.tipoEnvio === "outro" ? "ccb" : a.tipoEnvio;
+      const tipoInferido = tipoSalvo || (a.envio && a.envio === a.telPais ? "responsavel" : "aluno");
       document.getElementById("cad-tipo-envio").value = tipoInferido;
       document.getElementById("cad-envio").value = a.envio || a.tel || a.telPais || "";
 
@@ -1138,6 +1167,7 @@
         id: editandoAluno ? alunoId : "al_" + Date.now(),
         dataCadastro: document.getElementById("cad-data").value || new Date().toISOString().split('T')[0],
         nome,
+        instrumento: document.getElementById("cad-instrumento").value || "Violino",
         nasc: document.getElementById("cad-nasc").value,
         tel,
         comum: document.getElementById("cad-comum").value.trim(),
@@ -1269,9 +1299,9 @@
         const instrumento = al.instrumento || "Violino";
 
         // -----------------------------------------------------
-        // ITEM 1: Enviar para Contato Envio ("Outro Número")
+        // ITEM 1: Enviar para Contato Envio ("Outro CCB")
         // -----------------------------------------------------
-        const numOutro = (al.tipoEnvio === "outro" && al.envio) ? al.envio.replace(/\D/g, "") : "";
+           const numOutro = ((al.tipoEnvio === "ccb" || al.tipoEnvio === "outro") && al.envio) ? al.envio.replace(/\D/g, "") : "";
         if (numOutro) {
           totalItem1++;
           let linhasAprovadas = aprovadasOntem.map(ap =>
@@ -1285,16 +1315,16 @@ Seguem lição do Aluno: *${al.nome}*
 
 ${linhasAprovadas}
 
-Atenciosamente, Professor Douglas Miranda. Deus Abençoe.`;
+Atenciosamente professor Douglas Miranda e Deus Abençoe.`;
 
-            const telWa1 = numOutro.startsWith("55") ? numOutro : "55" + numOutro;
+          const telWa1 = numOutro.startsWith("55") ? numOutro : "55" + numOutro;
           const urlWa1 = `https://wa.me{telWa1}?text=${encodeURIComponent(textoMsg1)}`;
-
 
           boxItem1.innerHTML += `
             <div style="border:1px solid #cbd5e1; border-radius:8px; padding:10px; background:#f8fafc;">
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <strong>${al.nome} → Outro Número (${numOutro})</strong>
+                <strong>${al.nome} → CCB (${numOutro})</strong>
+
                 <a href="${urlWa1}" target="_blank" class="btn-icon btn-whats" style="padding:5px 10px; font-size:0.82rem; text-decoration:none;">📲 Enviar WhatsApp</a>
               </div>
               <pre style="white-space:pre-wrap; font-family:inherit; font-size:0.8rem; background:#fff; padding:8px; border-radius:6px; border:1px solid #e2e8f0; margin:0;">${textoMsg1}</pre>
