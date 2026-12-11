@@ -2485,10 +2485,18 @@
       alert("Pronto! O último preenchimento em lote foi desfeito e sincronizado com a nuvem.");
     }
 
+      window.onerror = function(msg, url, linha) {
+      const erroEl = document.getElementById("login-erro");
+      if (erroEl) {
+        erroEl.innerHTML = "Erro na linha " + linha + ": " + msg + '<br><button type="button" onclick="document.getElementById(\'tela-login\').style.display=\'none\'" style="margin-top:8px; padding:6px 12px; cursor:pointer;">Entrar Mesmo Assim</button>';
+      }
+    };
+
     window.onload = iniciarComFirebase;
 
   </script>
 </body>
+
 </html>
 
 
