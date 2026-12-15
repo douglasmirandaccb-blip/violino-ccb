@@ -435,12 +435,12 @@
         <div class="card">
           <label class="label-titulo">Selecione o Método:</label>
           <select id="select-metodo" onchange="mudarMetodo()">
-            <option value="MSA">MSA — Método Simplificado de Aprendizagem Musical</option>
-            <option value="VIOLINO_CCB">Método para Violino CCB</option>
-            <option value="LAOUREUX_1">N. Laoureux — Volume 1</option>
-            <option value="LAOUREUX_3">N. Laoureux — Volume 3</option>
-            <option value="HANS_SITT_1">Hans Sitt — Book 1 (Op. 32)</option>
-            <option value="HINARIO_5">Hinário nº 5 (480 Hinos)</option>
+            <option value="MSA">MSA </option>
+            <option value="VIOLINO_CCB">Método CCB</option>
+            <option value="LAOUREUX_1">N. Laoureux — Vol. 1</option>
+            <option value="LAOUREUX_3">N. Laoureux — Vol. 3</option>
+            <option value="HANS_SITT_1">Hans Sitt </option>
+            <option value="HINARIO_5">Hinário nº 5 </option>
           </select>
             <div class="acoes-metodo">
             <button type="button" onclick="abrirModalLicao(null)" class="btn-nova-pagina"><span class="icone-mais">+</span> Adicionar nova página no método</button>
@@ -1401,17 +1401,17 @@
         if (numCCB) {
           totalItem1++;
             const linhasAprovadas = aprovadasAula.map(ap => [
-            `🎻 *Instrumento:* ${instrumento}`,
-            `📘 *Método:* ${ap.metodo}`,
-            `📅 *Data:* ${ap.data}`,
-            `📄 *Página:* ${ap.pagina}  |  *Lição:* ${ap.licao}`
+            ` *Instrumento:* ${instrumento}`,
+            ` *Método:* ${ap.metodo}`,
+            ` *Data:* ${ap.data}`,
+            ` *Página:* ${ap.pagina}  |  *Lição:* ${ap.licao}`
           ].join("\n")).join("\n\n──────────────\n\n");
 
           const textoMsg1 = [
             "Paz de Deus, tudo bem?",
             "",
             `Seguem as lições aprovadas do(a) aluno(a):`,
-            `👤 *${al.nome}*`,
+            ` *${al.nome}*`,
             "",
             linhasAprovadas,
             "",
@@ -1456,15 +1456,15 @@
           totalItem2++;
                     const listaMetodosEstudo = proximasEstudar.length > 0
             ? proximasEstudar.map(p => [
-                `   📘 *${p.metodo}*`,
-                `   📄 Página: ${p.pagina}  |  Lição: ${p.licao}`
+                `    *${p.metodo}*`,
+                `   Página: ${p.pagina}  |  Lição: ${p.licao}`
               ].join("\n")).join("\n\n")
             : "   • Revisar lições anteriores e aguardar novas orientações.";
 
           const textoMsg2 = [
             "Paz de Deus, tudo bem?",
             "",
-            `Seguem as próximas lições para estudar (*${al.nome}*):`,
+            `Seguem as próximas lições para estudar.",
             "",
             "*1. Aquecimento:*",
             "Cordas soltas em semibreve, mínima, semínima e colcheia.",
@@ -1474,6 +1474,7 @@
             "Semibreve, mínima, semínima e colcheias.",
             "",
             "*3. Métodos:*",
+             "",
             listaMetodosEstudo,
             "",
             "Atenciosamente,",
