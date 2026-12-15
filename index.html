@@ -689,10 +689,18 @@
           <option value="HINARIO_5">Hinário nº 5 (480 Hinos)</option>
         </select>
       </div>
-      <div class="campo-bloco">
-        <label class="campo-label">Marcar como Aprovado até a Página nº *</label>
-        <input type="text" id="lote-ate-pagina" placeholder="Ex: 25 (preenche da pág. 1 até a 25)">
+      
+      <div style="display:flex; gap:10px;">
+        <div class="campo-bloco" style="flex:1;">
+          <label class="campo-label">Da Página nº *</label>
+          <input type="text" id="lote-de-pagina" placeholder="Ex: 1">
+        </div>
+        <div class="campo-bloco" style="flex:1;">
+          <label class="campo-label">Até a Página nº *</label>
+          <input type="text" id="lote-ate-pagina" placeholder="Ex: 25">
+        </div>
       </div>
+
         <div style="display:flex; gap:10px;">
         <div class="campo-bloco" style="flex:1;">
           <label class="campo-label">Data de Início (opcional)</label>
@@ -2399,11 +2407,12 @@
     }
 
 
-       function abrirModalLote() {
+      function abrirModalLote() {
       document.getElementById("lote-metodo").value = document.getElementById("select-metodo").value;
       const alAtual = alunos.find(x => x.id === alunoId);
       document.getElementById("lote-data-inicio").value = (alAtual && alAtual.dataCadastro) ? alAtual.dataCadastro : "";
       document.getElementById("lote-data").value = obterDataHojeLocalISO();
+      document.getElementById("lote-de-pagina").value = "1";
       document.getElementById("lote-ate-pagina").value = "";
       document.getElementById("modal-lote").classList.add("open");
     }
@@ -2440,17 +2449,18 @@
       return datas.length ? datas : [dataFimIso];
     }
 
-    function executarPreenchimentoLote() {
+        function executarPreenchimentoLote() {
       const destino = document.getElementById("lote-destino").value;
       const metKey = document.getElementById("lote-metodo").value;
+      const pagInicial = parseInt(document.getElementById("lote-de-pagina").value, 10) || 1;
       const pagLimite = parseInt(document.getElementById("lote-ate-pagina").value, 10);
       const dataInicio = document.getElementById("lote-data-inicio").value;
       const dataBase = document.getElementById("lote-data").value || obterDataHojeLocalISO();
       const regraData = document.getElementById("lote-regra-data").value;
       const notaPadrao = parseInt(document.getElementById("lote-nota").value, 10) || 3;
 
-      if (!pagLimite || pagLimite < 1) {
-        return alert("Informe o número da página limite (ex: 25).");
+      if (!pagLimite || pagLimite < pagInicial) {
+        return alert("Informe uma Página Final maior ou igual à Página Inicial.");
       }
 
       if (regraData === "periodo7" && !dataInicio) {
@@ -2458,10 +2468,14 @@
       }
 
       const listaAlunos = destino === "todos" ? alunos : alunos.filter(x => x.id === alunoId);
-      const paginasMetodo = (CATALOGO_METODOS[metKey] || []).filter(item => Number(item.pagina) <= pagLimite);
+      const paginasMetodo = (CATALOGO_METODOS[metKey] || []).filter(item => {
+        const p = Number(item.pagina);
+        return p >= pagInicial && p <= pagLimite;
+      });
       if (!paginasMetodo.length) {
-        return alert("Nenhuma página encontrada até o número informado neste método.");
+        return alert("Nenhuma página encontrada nesse intervalo de páginas para este método.");
       }
+
 
       const selectMet = document.getElementById("lote-metodo");
       const metNome = selectMet.options[selectMet.selectedIndex].text.split("—")[0].trim();
