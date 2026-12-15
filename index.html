@@ -681,11 +681,11 @@
       <div class="campo-bloco">
         <label class="campo-label">Método:</label>
         <select id="lote-metodo">
-          <option value="MSA">MSA — Método Simplificado de Aprendizagem Musical</option>
-          <option value="VIOLINO_CCB">Método para Violino CCB</option>
+          <option value="MSA">MSA </option>
+          <option value="VIOLINO_CCB">Método CCB</option>
           <option value="LAOUREUX_1">N. Laoureux — Volume 1</option>
           <option value="LAOUREUX_3">N. Laoureux — Volume 3</option>
-          <option value="HANS_SITT_1">Hans Sitt — Book 1 (Op. 32)</option>
+          <option value="HANS_SITT_1">Hans Sitt — 1 (Op. 32)</option>
           <option value="HINARIO_5">Hinário nº 5 (480 Hinos)</option>
         </select>
       </div>
@@ -1400,19 +1400,26 @@
         const numCCB = ((al.tipoEnvio === "ccb" || al.tipoEnvio === "outro") && al.envio) ? al.envio.replace(/\D/g, "") : "";
         if (numCCB) {
           totalItem1++;
-          const linhasAprovadas = aprovadasAula.map(ap =>
-            `• *Instrumento:* ${instrumento}\n  *Método:* ${ap.metodo}\n  *Data:* ${ap.data} | *Página:* ${ap.pagina} | *Lição:* ${ap.licao}`
-          ).join("\n\n");
+                   const linhasAprovadas = aprovadasAula.map(ap => [
+            `🎻 *Instrumento:* ${instrumento}`,
+            `📘 *Método:* ${ap.metodo}`,
+            `📅 *Data:* ${ap.data}`,
+            `📄 *Página:* ${ap.pagina}  |  *Lição:* ${ap.licao}`
+          ].join("\n")).join("\n\n──────────────\n\n");
 
           const textoMsg1 = [
-            "Paz Deus, tudo bem?",
+            "Paz de Deus, tudo bem?",
             "",
-            `Seguem lição do Aluno: *${al.nome}*`,
+            `Seguem as lições aprovadas do(a) aluno(a):`,
+            `👤 *${al.nome}*`,
             "",
             linhasAprovadas,
             "",
-            "Atenciosamente professor Douglas Miranda e Deus Abençoe."
+            "Atenciosamente,",
+            "*Prof. Douglas Miranda*",
+            "Deus abençoe! 🙏"
           ].join("\n");
+
           const idPre1 = "msg_ccb_" + al.id;
           boxItem1.innerHTML += `
             <div style="border:1px solid #cbd5e1; border-radius:8px; padding:10px; background:#f8fafc;">
@@ -1447,21 +1454,26 @@
 
         if (numAlunoOuPai) {
           totalItem2++;
-          const listaMetodosEstudo = proximasEstudar.length > 0
-            ? proximasEstudar.map(p => `   - *${p.metodo}* — Página: ${p.pagina} | Lição: ${p.licao}`).join("\n")
-            : "   - Revisar lições anteriores e aguardar novas orientações.";
+                    const linhasAprovadas = aprovadasAula.map(ap => [
+            `🎻 *Instrumento:* ${instrumento}`,
+            `📘 *Método:* ${ap.metodo}`,
+            `📅 *Data:* ${ap.data}`,
+            `📄 *Página:* ${ap.pagina}  |  *Lição:* ${ap.licao}`
+          ].join("\n")).join("\n\n──────────────\n\n");
 
-          const textoMsg2 = [
-            "Paz Deus. tudo bem?",
-            "Seguem próximas lições para estudar:",
+          const textoMsg1 = [
+            "Paz de Deus, tudo bem?",
             "",
-            "*1. Aquecimento:* cordas soltas em semibreve, mínima, semínima e colcheia. Usar metrônomo sempre!",
-            "*2. Estudar escalas:* semibreve, mínima, semínima e colcheias.",
-            "*3. Métodos:*",
-            listaMetodosEstudo,
+            `Seguem as lições aprovadas do(a) aluno(a):`,
+            `👤 *${al.nome}*`,
             "",
-            "Atenciosamente professor Douglas Miranda e Deus Abençoe."
+            linhasAprovadas,
+            "",
+            "Atenciosamente,",
+            "*Prof. Douglas Miranda*",
+            "Deus abençoe! 🙏"
           ].join("\n");
+
 
           const idPre2 = "msg_al_" + al.id;
           boxItem2.innerHTML += `
