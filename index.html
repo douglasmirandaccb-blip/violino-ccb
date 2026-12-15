@@ -693,18 +693,26 @@
         <label class="campo-label">Marcar como Aprovado até a Página nº *</label>
         <input type="text" id="lote-ate-pagina" placeholder="Ex: 25 (preenche da pág. 1 até a 25)">
       </div>
-      <div class="campo-bloco">
-        <label class="campo-label">Data da última lição concluída (padrão: hoje)</label>
-        <input type="date" id="lote-data">
+        <div style="display:flex; gap:10px;">
+        <div class="campo-bloco" style="flex:1;">
+          <label class="campo-label">Data de Início (opcional)</label>
+          <input type="date" id="lote-data-inicio">
+        </div>
+        <div class="campo-bloco" style="flex:1;">
+          <label class="campo-label">Data Final (última aula)</label>
+          <input type="date" id="lote-data">
+        </div>
       </div>
       <div class="campo-bloco">
-        <label class="campo-label">Regra de datas retroativas:</label>
+        <label class="campo-label">Regra de distribuição das datas:</label>
         <select id="lote-regra-data">
-          <option value="licao7" selected>Retroativo de 7 em 7 dias por lição (1 por semana)</option>
+          <option value="periodo7" selected>Distribuir páginas entre Data Início e Data Fim (7 em 7 dias)</option>
+          <option value="licao7">Retroativo de 7 em 7 dias por lição (1 por semana)</option>
           <option value="pagina7">Retroativo de 7 em 7 dias por página do método</option>
           <option value="fixa">Usar a mesma data para todas</option>
         </select>
       </div>
+
       <div class="campo-bloco">
         <label class="campo-label">Nota inicial nos fundamentos (1 a 5):</label>
         <select id="lote-nota">
@@ -2391,9 +2399,11 @@
     }
 
 
-    function abrirModalLote() {
+       function abrirModalLote() {
       document.getElementById("lote-metodo").value = document.getElementById("select-metodo").value;
-      document.getElementById("lote-data").value = new Date().toISOString().split("T")[0];
+      const alAtual = alunos.find(x => x.id === alunoId);
+      document.getElementById("lote-data-inicio").value = (alAtual && alAtual.dataCadastro) ? alAtual.dataCadastro : "";
+      document.getElementById("lote-data").value = obterDataHojeLocalISO();
       document.getElementById("lote-ate-pagina").value = "";
       document.getElementById("modal-lote").classList.add("open");
     }
@@ -2411,16 +2421,40 @@
       return `${y}-${m}-${d}`;
     }
 
+    function gerarDatasSemanaisEntre(dataIniIso, dataFimIso) {
+      const [a1, m1, d1] = dataIniIso.split("-").map(Number);
+      const [a2, m2, d2] = dataFimIso.split("-").map(Number);
+      const dtIni = new Date(a1, m1 - 1, d1);
+      const dtFim = new Date(a2, m2 - 1, d2);
+      if (dtIni > dtFim) return [dataFimIso];
+
+      const datas = [];
+      let cursor = new Date(dtIni);
+      while (cursor <= dtFim) {
+        const y = cursor.getFullYear();
+        const m = String(cursor.getMonth() + 1).padStart(2, "0");
+        const d = String(cursor.getDate()).padStart(2, "0");
+        datas.push(`${y}-${m}-${d}`);
+        cursor.setDate(cursor.getDate() + 7);
+      }
+      return datas.length ? datas : [dataFimIso];
+    }
+
     function executarPreenchimentoLote() {
       const destino = document.getElementById("lote-destino").value;
       const metKey = document.getElementById("lote-metodo").value;
       const pagLimite = parseInt(document.getElementById("lote-ate-pagina").value, 10);
-      const dataBase = document.getElementById("lote-data").value || new Date().toISOString().split("T")[0];
+      const dataInicio = document.getElementById("lote-data-inicio").value;
+      const dataBase = document.getElementById("lote-data").value || obterDataHojeLocalISO();
       const regraData = document.getElementById("lote-regra-data").value;
       const notaPadrao = parseInt(document.getElementById("lote-nota").value, 10) || 3;
 
       if (!pagLimite || pagLimite < 1) {
         return alert("Informe o número da página limite (ex: 25).");
+      }
+
+      if (regraData === "periodo7" && !dataInicio) {
+        return alert("Informe a Data de Início para distribuir as aulas de 7 em 7 dias.");
       }
 
       const listaAlunos = destino === "todos" ? alunos : alunos.filter(x => x.id === alunoId);
@@ -2433,8 +2467,7 @@
       const metNome = selectMet.options[selectMet.selectedIndex].text.split("—")[0].trim();
       let totalCriados = 0;
       let dataMaisAntiga = dataBase;
-
-            const historicoUndo = [];
+      const historicoUndo = [];
 
       listaAlunos.forEach(al => {
         if (!db[al.id]) db[al.id] = {};
@@ -2453,16 +2486,27 @@
 
         const totalPendentes = pendentes.length;
         const totalPags = paginasMetodo.length;
+        const datasSemanais = (regraData === "periodo7" && dataInicio)
+          ? gerarDatasSemanaisEntre(dataInicio, dataBase)
+          : [];
 
         pendentes.forEach((p, idx) => {
-          let diasAtras = 0;
-          if (regraData === "licao7") {
-            diasAtras = (totalPendentes - 1 - idx) * 7;
+          let dataCalculada = dataBase;
+
+          if (regraData === "periodo7" && datasSemanais.length > 0) {
+            const semanaIdx = Math.min(
+              datasSemanais.length - 1,
+              Math.floor((p.pagIdx * datasSemanais.length) / totalPags)
+            );
+            dataCalculada = datasSemanais[semanaIdx];
+          } else if (regraData === "licao7") {
+            const diasAtras = (totalPendentes - 1 - idx) * 7;
+            dataCalculada = subtrairDiasData(dataBase, diasAtras);
           } else if (regraData === "pagina7") {
-            diasAtras = (totalPags - 1 - p.pagIdx) * 7;
+            const diasAtras = (totalPags - 1 - p.pagIdx) * 7;
+            dataCalculada = subtrairDiasData(dataBase, diasAtras);
           }
 
-          const dataCalculada = subtrairDiasData(dataBase, diasAtras);
           if (dataCalculada < dataMaisAntiga) dataMaisAntiga = dataCalculada;
 
           historicoUndo.push({
@@ -2496,7 +2540,7 @@
       atualizarPreviaHistorico();
       const dataIniBr = dataMaisAntiga.split("-").reverse().join("/");
       const dataFimBr = dataBase.split("-").reverse().join("/");
-      alert(`Concluído! ${totalCriados} lições preenchidas de ${dataIniBr} até ${dataFimBr} (de 7 em 7 dias) e sincronizadas na nuvem.`);
+      alert(`Concluído! ${totalCriados} lições distribuídas de ${dataIniBr} até ${dataFimBr} (de 7 em 7 dias) e sincronizadas na nuvem.`);
     }
 
     function desfazerUltimoLote() {
