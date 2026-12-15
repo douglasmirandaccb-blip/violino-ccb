@@ -1400,7 +1400,7 @@
         const numCCB = ((al.tipoEnvio === "ccb" || al.tipoEnvio === "outro") && al.envio) ? al.envio.replace(/\D/g, "") : "";
         if (numCCB) {
           totalItem1++;
-                   const linhasAprovadas = aprovadasAula.map(ap => [
+            const linhasAprovadas = aprovadasAula.map(ap => [
             `🎻 *Instrumento:* ${instrumento}`,
             `📘 *Método:* ${ap.metodo}`,
             `📅 *Data:* ${ap.data}`,
@@ -1454,25 +1454,33 @@
 
         if (numAlunoOuPai) {
           totalItem2++;
-                    const linhasAprovadas = aprovadasAula.map(ap => [
-            `🎻 *Instrumento:* ${instrumento}`,
-            `📘 *Método:* ${ap.metodo}`,
-            `📅 *Data:* ${ap.data}`,
-            `📄 *Página:* ${ap.pagina}  |  *Lição:* ${ap.licao}`
-          ].join("\n")).join("\n\n──────────────\n\n");
+                    const listaMetodosEstudo = proximasEstudar.length > 0
+            ? proximasEstudar.map(p => [
+                `   📘 *${p.metodo}*`,
+                `   📄 Página: ${p.pagina}  |  Lição: ${p.licao}`
+              ].join("\n")).join("\n\n")
+            : "   • Revisar lições anteriores e aguardar novas orientações.";
 
-          const textoMsg1 = [
+          const textoMsg2 = [
             "Paz de Deus, tudo bem?",
             "",
-            `Seguem as lições aprovadas do(a) aluno(a):`,
-            `👤 *${al.nome}*`,
+            `Seguem as próximas lições para estudar (*${al.nome}*):`,
             "",
-            linhasAprovadas,
+            "*1. Aquecimento:*",
+            "Cordas soltas em semibreve, mínima, semínima e colcheia.",
+            "⏱️ _Usar metrônomo sempre!_",
+            "",
+            "*2. Estudar Escalas:*",
+            "Semibreve, mínima, semínima e colcheias.",
+            "",
+            "*3. Métodos:*",
+            listaMetodosEstudo,
             "",
             "Atenciosamente,",
             "*Prof. Douglas Miranda*",
             "Deus abençoe! 🙏"
           ].join("\n");
+
 
 
           const idPre2 = "msg_al_" + al.id;
