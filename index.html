@@ -2146,14 +2146,17 @@
         if (busca && !item.titulo.toLowerCase().includes(busca) && !String(item.pagina).includes(busca)) return false;
         return true;
       });
+      const isHinario = (met === "HINARIO_5");
       const totalBlocos = Math.max(1, filtrados.length);
       if (pagIndex >= totalBlocos) pagIndex = totalBlocos - 1;
-      const visiveis = filtrados.slice(pagIndex, pagIndex + 1);
-      const textoPag = visiveis.length ? `Pág. ${visiveis[0].pagina} do livro (${pagIndex + 1} de ${totalBlocos})` : "Nenhuma página";
+      const visiveis = isHinario ? filtrados : filtrados.slice(pagIndex, pagIndex + 1);
+      const textoPag = isHinario
+        ? `Hinário nº 5 — Exibindo ${filtrados.length} hino(s)`
+        : (visiveis.length ? `Pág. ${visiveis[0].pagina} do livro (${pagIndex + 1} de ${totalBlocos})` : "Nenhuma página");
       ["pag-texto", "pag-texto-2"].forEach(id => document.getElementById(id).innerText = textoPag);
-      ["resumo-metodo", "resumo-metodo-2"].forEach(id => document.getElementById(id).innerText = "Exibindo 1 página por vez");
-      ["btn-ant", "btn-ant-2"].forEach(id => document.getElementById(id).disabled = pagIndex <= 0);
-      ["btn-prox", "btn-prox-2"].forEach(id => document.getElementById(id).disabled = pagIndex >= totalBlocos - 1);
+      ["resumo-metodo", "resumo-metodo-2"].forEach(id => document.getElementById(id).innerText = isHinario ? "Lista completa em ordem numérica (use a busca acima para filtrar)" : "Exibindo 1 página por vez");
+      ["btn-ant", "btn-ant-2"].forEach(id => document.getElementById(id).disabled = isHinario || pagIndex <= 0);
+      ["btn-prox", "btn-prox-2"].forEach(id => document.getElementById(id).disabled = isHinario || pagIndex >= totalBlocos - 1);
       if (!visiveis.length) { box.innerHTML = `<div class="card" style="text-align:center; color:var(--cinza);">Nenhuma página encontrada neste filtro.</div>`; return; }
 
       visiveis.forEach(item => {
