@@ -434,7 +434,7 @@
       <section id="tab-licoes" class="tab-section active">
         <div class="card">
           <label class="label-titulo">Selecione o Método:</label>
-          <select id="select-metodo" onchange="mudarMetodo()">
+            <select id="select-metodo" onchange="mudarMetodo()">
             <option value="MSA">MSA </option>
             <option value="VIOLINO_CCB">Método CCB</option>
             <option value="LAOUREUX_1">N. Laoureux — Vol. 1</option>
@@ -442,6 +442,12 @@
             <option value="HANS_SITT_1">Hans Sitt </option>
             <option value="HINARIO_5">Hinário nº 5 </option>
           </select>
+          <div id="box-select-hino" style="display:none; margin-top:8px;">
+          <label for="select-hino" style="display:block; font-size:0.8rem; font-weight:700; color:#1e3a8a; margin-bottom:4px;">🎵 Selecione o Hino (1 a 480):</label>
+          <select id="select-hino" onchange="selecionarHinoLista(this.value)" style="width:100%; padding:0.65rem; border:1.5px solid #2563eb; border-radius:8px; background:#eff6ff; font-weight:600; color:#0f172a; cursor:pointer;"></select>
+        </div>
+
+
             <div class="acoes-metodo">
             <button type="button" onclick="abrirModalLicao(null)" class="btn-nova-pagina"><span class="icone-mais">+</span> Adicionar nova página no método</button>
             <button type="button" onclick="abrirModalLote()" class="btn-lote">⚡ Preenchimento em lote (7d.)</button>
@@ -2134,8 +2140,12 @@
       localStorage.setItem("ccb_db_v2", JSON.stringify(db));
       renderizarLicoes();
     }
+    function selecionarHinoLista(novoIdx) {
+      pagIndex = Number(novoIdx) || 0;
+      renderizarLicoes();
+    }
 
-    function renderizarLicoes() {
+    function renderizarLicoes() {  
       const met = document.getElementById("select-metodo").value, busca = document.getElementById("input-busca").value.toLowerCase().trim(), box = document.getElementById("lista-licoes");
       box.innerHTML = "";
       const todos = CATALOGO_METODOS[met] || [], regsAluno = db[alunoId] || {};
@@ -2146,18 +2156,41 @@
         if (busca && !item.titulo.toLowerCase().includes(busca) && !String(item.pagina).includes(busca)) return false;
         return true;
       });
-      const isHinario = (met === "HINARIO_5");
+           const isHinario = (met === "HINARIO_5");
+      const boxHino = document.getElementById("box-select-hino");
+      const selHino = document.getElementById("select-hino");
+
+      if (boxHino && selHino) {
+        if (isHinario) {
+          boxHino.style.display = "block";
+          const valorAtualHino = selHino.value;
+          selHino.innerHTML = filtrados.map((h, idx) =>
+            `<option value="${idx}">${h.titulo}</option>`
+          ).join("");
+          if (valorAtualHino !== "" && Number(valorAtualHino) < filtrados.length) {
+            pagIndex = Number(valorAtualHino);
+            selHino.value = String(pagIndex);
+          } else if (filtrados.length > 0) {
+            if (pagIndex >= filtrados.length) pagIndex = 0;
+            selHino.value = String(pagIndex);
+          }
+        } else {
+          boxHino.style.display = "none";
+        }
+      }
+
       const totalBlocos = Math.max(1, filtrados.length);
       if (pagIndex >= totalBlocos) pagIndex = totalBlocos - 1;
-      const visiveis = isHinario ? filtrados : filtrados.slice(pagIndex, pagIndex + 1);
+      const visiveis = filtrados.slice(pagIndex, pagIndex + 1);
       const textoPag = isHinario
-        ? `Hinário nº 5 — Exibindo ${filtrados.length} hino(s)`
+        ? (visiveis.length ? `${visiveis[0].titulo.split("—")[0].trim()} (${pagIndex + 1} de ${totalBlocos})` : "Nenhum hino")
         : (visiveis.length ? `Pág. ${visiveis[0].pagina} do livro (${pagIndex + 1} de ${totalBlocos})` : "Nenhuma página");
       ["pag-texto", "pag-texto-2"].forEach(id => document.getElementById(id).innerText = textoPag);
-      ["resumo-metodo", "resumo-metodo-2"].forEach(id => document.getElementById(id).innerText = isHinario ? "Lista completa em ordem numérica (use a busca acima para filtrar)" : "Exibindo 1 página por vez");
-      ["btn-ant", "btn-ant-2"].forEach(id => document.getElementById(id).disabled = isHinario || pagIndex <= 0);
-      ["btn-prox", "btn-prox-2"].forEach(id => document.getElementById(id).disabled = isHinario || pagIndex >= totalBlocos - 1);
+      ["resumo-metodo", "resumo-metodo-2"].forEach(id => document.getElementById(id).innerText = isHinario ? "Selecione o hino na lista acima ou use as setas" : "Exibindo 1 página por vez");
+      ["btn-ant", "btn-ant-2"].forEach(id => document.getElementById(id).disabled = pagIndex <= 0);
+      ["btn-prox", "btn-prox-2"].forEach(id => document.getElementById(id).disabled = pagIndex >= totalBlocos - 1);
       if (!visiveis.length) { box.innerHTML = `<div class="card" style="text-align:center; color:var(--cinza);">Nenhuma página encontrada neste filtro.</div>`; return; }
+
 
       visiveis.forEach(item => {
         const exs = obterExerciciosDaPagina(item);
