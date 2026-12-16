@@ -1592,16 +1592,19 @@
     let alunos = JSON.parse(localStorage.getItem("ccb_alunos_v2")) || [{ id: "al_1", nome: "Aluno Exemplo", nasc: "", tel: "", pais: "", telPais: "", end: "" }];
     let alunoId = alunos[0].id, editandoAluno = false, filtro = "Todos", pagIndex = 0, chart = null, licaoEditandoId = null;
     let db = JSON.parse(localStorage.getItem("ccb_db_v2")) || {};
-    const MSA_ATUALIZADO = JSON.parse(JSON.stringify(CATALOGO_METODOS.MSA));
+       const MSA_ATUALIZADO = JSON.parse(JSON.stringify(CATALOGO_METODOS.MSA));
     const LAOUREUX_1_ATUALIZADO = JSON.parse(JSON.stringify(CATALOGO_METODOS.LAOUREUX_1));
     const LAOUREUX_3_ATUALIZADO = JSON.parse(JSON.stringify(CATALOGO_METODOS.LAOUREUX_3));
+    const HINARIO_5_ATUALIZADO = JSON.parse(JSON.stringify(CATALOGO_METODOS.HINARIO_5));
     const catSalvo = JSON.parse(localStorage.getItem("ccb_catalogo_custom"));
     if (catSalvo) {
       Object.assign(CATALOGO_METODOS, catSalvo);
       CATALOGO_METODOS.MSA = MSA_ATUALIZADO;
       CATALOGO_METODOS.LAOUREUX_1 = LAOUREUX_1_ATUALIZADO;
       CATALOGO_METODOS.LAOUREUX_3 = LAOUREUX_3_ATUALIZADO;
+      CATALOGO_METODOS.HINARIO_5 = HINARIO_5_ATUALIZADO;
     }
+
 
     function salvarCatalogoLocal() { localStorage.setItem("ccb_catalogo_custom", JSON.stringify(CATALOGO_METODOS)); }
 
@@ -2888,6 +2891,7 @@
               CATALOGO_METODOS.MSA = MSA_ATUALIZADO;
               CATALOGO_METODOS.LAOUREUX_1 = LAOUREUX_1_ATUALIZADO;
               CATALOGO_METODOS.LAOUREUX_3 = LAOUREUX_3_ATUALIZADO;
+              CATALOGO_METODOS.HINARIO_5 = HINARIO_5_ATUALIZADO;
               _setItemOriginal("ccb_catalogo_custom", JSON.stringify(CATALOGO_METODOS));
             }
             init();
