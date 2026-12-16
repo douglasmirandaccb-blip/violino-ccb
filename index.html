@@ -442,10 +442,13 @@
             <option value="HANS_SITT_1">Hans Sitt </option>
             <option value="HINARIO_5">Hinário nº 5 </option>
           </select>
+
+          
           <div id="box-select-hino" style="display:none; margin-top:8px;">
-          <label for="select-hino" style="display:block; font-size:0.8rem; font-weight:700; color:#1e3a8a; margin-bottom:4px;">🎵 Selecione o Hino (1 a 480):</label>
-          <select id="select-hino" onchange="selecionarHinoLista(this.value)" style="width:100%; padding:0.65rem; border:1.5px solid #2563eb; border-radius:8px; background:#eff6ff; font-weight:600; color:#0f172a; cursor:pointer;"></select>
-        </div>
+            <label id="label-select-hino" for="select-hino" style="display:block; font-size:0.8rem; font-weight:700; color:#1e3a8a; margin-bottom:4px;">📖 Selecione a Página / Lição:</label>
+            <select id="select-hino" onchange="selecionarHinoLista(this.value)" style="width:100%; padding:0.65rem; border:1.5px solid #2563eb; border-radius:8px; background:#eff6ff; font-weight:600; color:#0f172a; cursor:pointer;"></select>
+          </div>
+
 
 
             <div class="acoes-metodo">
@@ -2156,28 +2159,34 @@
         if (busca && !item.titulo.toLowerCase().includes(busca) && !String(item.pagina).includes(busca)) return false;
         return true;
       });
-           const isHinario = (met === "HINARIO_5");
+      
+            const isHinario = (met === "HINARIO_5");
       const boxHino = document.getElementById("box-select-hino");
       const selHino = document.getElementById("select-hino");
+      const lblHino = document.getElementById("label-select-hino");
 
       if (boxHino && selHino) {
-        if (isHinario) {
+        if (filtrados.length > 0) {
           boxHino.style.display = "block";
-          const valorAtualHino = selHino.value;
-          selHino.innerHTML = filtrados.map((h, idx) =>
-            `<option value="${idx}">${h.titulo}</option>`
-          ).join("");
-          if (valorAtualHino !== "" && Number(valorAtualHino) < filtrados.length) {
-            pagIndex = Number(valorAtualHino);
-            selHino.value = String(pagIndex);
-          } else if (filtrados.length > 0) {
-            if (pagIndex >= filtrados.length) pagIndex = 0;
-            selHino.value = String(pagIndex);
+          if (lblHino) {
+            lblHino.innerText = isHinario
+              ? "🎵 Selecione o Hino (1 a 480):"
+              : "📖 Ir direto para Página / Lição:";
           }
+          selHino.innerHTML = filtrados.map((item, idx) => {
+            const textoOpcao = isHinario
+              ? item.titulo
+              : `Pág. ${item.pagina} — ${item.titulo}`;
+            return `<option value="${idx}">${textoOpcao}</option>`;
+          }).join("");
+
+          if (pagIndex >= filtrados.length) pagIndex = 0;
+          selHino.value = String(pagIndex);
         } else {
           boxHino.style.display = "none";
         }
       }
+
 
       const totalBlocos = Math.max(1, filtrados.length);
       if (pagIndex >= totalBlocos) pagIndex = totalBlocos - 1;
