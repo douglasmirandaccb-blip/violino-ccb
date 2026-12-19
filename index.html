@@ -2572,12 +2572,11 @@
         const evolucao = comNota.filter(m => m.media >= 3 && m.media < 4).map(f => `${f.label} (${f.media})`);
         const fracos = comNota.filter(m => m.media < 3).map(f => `${f.label} (${f.media})`);
 
-        const blocosDiag = [
-          { cor:, texto: `Pontos Fortes (>= 4.0): ${fortes.length ? fortes.join(", ") : "Em consolidação"}` },
-          { cor:, texto: `Em Evolução (3.0 a 3.9): ${evolucao.length ? evolucao.join(", ") : "Nenhum"}` },
-          { cor:, texto: `Pontos Fracos (< 3.0): ${fracos.length ? fracos.join(", ") : "Nenhum ponto crítico"}` }
+              const blocosDiag = [
+          { r: 22, g: 163, b: 74, texto: `Pontos Fortes (>= 4.0): ${fortes.length ? fortes.join(", ") : "Em consolidação"}` },
+          { r: 180, g: 110, b: 0, texto: `Em Evolução (3.0 a 3.9): ${evolucao.length ? evolucao.join(", ") : "Nenhum"}` },
+          { r: 220, g: 38, b: 38, texto: `Pontos Fracos (< 3.0): ${fracos.length ? fracos.join(", ") : "Nenhum ponto crítico"}` }
         ];
-
 
         doc.setFont("helvetica", "bold");
         doc.setFontSize(9.5);
@@ -2585,10 +2584,11 @@
           const linhasDiag = doc.splitTextToSize(b.texto, larguraUtil);
           const alt = linhasDiag.length * 4.8 + 1.5;
           verificarQuebraPagina(alt);
-          doc.setTextColor(b.cor[0], b.cor[1], b.cor[2]);
+          doc.setTextColor(b.r, b.g, b.b);
           doc.text(linhasDiag, margemEsq, yCursor);
           yCursor += alt;
         });
+
 
         verificarQuebraPagina(8);
         yCursor += 1.5;
