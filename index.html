@@ -2455,7 +2455,7 @@
         doc.text(`Página ${i} de ${totalPags}`, 196, 287, { align: "right" });
       }
     }
-    async function exportarRelatorioTecnicoPDF() {
+        async function exportarRelatorioTecnicoPDF() {
       try {
         const a = alunos.find(x => x.id === alunoId);
         if (!a) return alert("Selecione um aluno primeiro.");
@@ -2468,32 +2468,39 @@
         if (!window.jspdf.jsPDF.API.autoTable) await carregarScript(base + "jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
 
         const { jsPDF } = window.jspdf;
-        const doc = new jsPDF();
+        const doc = new jsPDF({ unit: "mm", format: "a4" });
         const logoBase64 = await obterLogoDataURL();
         const apr = regs.filter(r => r.status === "Aprovado").length;
         const rep = regs.filter(r => r.status === "Repassar").length;
 
+        // Margens idênticas ao cabeçalho e rodapé (14mm esquerda e 14mm direita -> largura útil = 182mm)
+        const margemEsq = 14;
+        const margemDir = 14;
+        const larguraUtil = doc.internal.pageSize.getWidth() - margemEsq - margemDir; // 182mm
+        const limiteInferiorSeguro = 272; // Linha do rodapé fica em 280mm
+
         doc.setTextColor(0, 0, 0);
         doc.setFont("helvetica", "bold");
         doc.setFontSize(11);
-        doc.text(`Aluno(a): ${a.nome}`, 20, 41);
+        doc.text(`Aluno(a): ${a.nome}`, margemEsq, 41);
 
         const detalhes = [];
+        if (a.instrumento) detalhes.push("Instrumento: " + a.instrumento);
         if (a.nasc) detalhes.push("Nasc.: " + a.nasc.split("-").reverse().join("/"));
         if (a.tel) detalhes.push("Tel.: " + a.tel);
         if (a.pais) detalhes.push("Responsável: " + a.pais);
         doc.setFont("helvetica", "normal");
         if (detalhes.length) {
           doc.setFontSize(9.5);
-          doc.text(detalhes.join("   |   "), 20, 47);
+          doc.text(detalhes.join("   |   "), margemEsq, 47);
         }
 
         doc.setDrawColor(0, 0, 0);
         doc.setLineWidth(0.3);
-        doc.line(20, 51, 190, 51);
+        doc.line(margemEsq, 51, 196, 51);
         doc.setFontSize(10);
-        doc.text(`Lições Avaliadas: ${regs.length}    |    Aprovadas: ${apr}    |    Em Revisão: ${rep}    |    Média Geral: ${mediaGeral.toFixed(1)} / 5.0`, 20, 56.5);
-        doc.line(20, 59, 190, 59);
+        doc.text(`Lições Avaliadas: ${regs.length}    |    Aprovadas: ${apr}    |    Em Revisão: ${rep}    |    Média Geral: ${mediaGeral.toFixed(1)} / 5.0`, margemEsq, 56.5);
+        doc.line(margemEsq, 59, 196, 59);
 
         const canvas = document.getElementById("graficoRadar");
         let yCursor = 66;
@@ -2501,9 +2508,9 @@
           const imgGrafico = canvas.toDataURL("image/png", 1.0);
           doc.setFont("helvetica", "bold");
           doc.setFontSize(10.5);
-          doc.text("Gráfico de Desempenho por Fundamento Técnico (1 a 5):", 20, yCursor);
-          doc.addImage(imgGrafico, "PNG", 20, yCursor + 3, 170, 52);
-          yCursor += 60;
+          doc.text("Gráfico de Desempenho por Fundamento Técnico (1 a 5):", margemEsq, yCursor);
+          doc.addImage(imgGrafico, "PNG", margemEsq, yCursor + 3, larguraUtil, 50);
+          yCursor += 58;
         }
 
         const classificarNota = (m) => {
@@ -2515,7 +2522,9 @@
 
         doc.autoTable({
           startY: yCursor,
-          margin: { top: 30, left: 20, right: 20, bottom: 22 },
+          margin: { top: 24, left: margemEsq, right: margemDir, bottom: 26 },
+          tableWidth: larguraUtil,
+          rowPageBreak: "avoid",
           theme: "plain",
           head: [["Fundamento Técnico", "Média", "Classificação", "Sugestão de Melhoria"]],
           body: medias.map(m => [
@@ -2526,12 +2535,13 @@
           ]),
           styles: {
             font: "helvetica",
-            fontSize: 10,
+            fontSize: 9.5,
             textColor: "#000000",
-            cellPadding: { top: 3, right: 2.5, bottom: 3, left: 2.5 },
+            cellPadding: { top: 2.8, right: 2.5, bottom: 2.8, left: 2.5 },
             lineColor: "#cccccc",
             lineWidth: { bottom: 0.2 },
-            overflow: "linebreak"
+            overflow: "linebreak",
+            valign: "top"
           },
           headStyles: {
             fontStyle: "bold",
@@ -2541,49 +2551,78 @@
             lineWidth: { top: 0.5, bottom: 0.5 }
           },
           columnStyles: {
-            0: { cellWidth: 36 },
+            0: { halign: "left", cellWidth: 38 },
             1: { halign: "center", cellWidth: 22 },
             2: { halign: "center", cellWidth: 28 },
-            3: { cellWidth: "auto" }
+            3: { halign: "justify", cellWidth: 94 }
           }
         });
 
         yCursor = doc.lastAutoTable.finalY + 7;
+
+        const verificarQuebraPagina = (alturaNecessaria) => {
+          if (yCursor + alturaNecessaria > limiteInferiorSeguro) {
+            doc.addPage();
+            yCursor = 24;
+          }
+        };
+
         const comNota = medias.filter(m => m.qtd > 0);
         const fortes = comNota.filter(m => m.media >= 4).map(f => `${f.label} (${f.media})`);
         const evolucao = comNota.filter(m => m.media >= 3 && m.media < 4).map(f => `${f.label} (${f.media})`);
         const fracos = comNota.filter(m => m.media < 3).map(f => `${f.label} (${f.media})`);
 
+        const blocosDiag = [
+          { cor:, texto: `Pontos Fortes (>= 4.0): ${fortes.length ? fortes.join(", ") : "Em consolidação"}` },
+          { cor:, texto: `Em Evolução (3.0 a 3.9): ${evolucao.length ? evolucao.join(", ") : "Nenhum"}` },
+          { cor:, texto: `Pontos Fracos (< 3.0): ${fracos.length ? fracos.join(", ") : "Nenhum ponto crítico"}` }
+        ];
+
         doc.setFont("helvetica", "bold");
         doc.setFontSize(9.5);
-        doc.setTextColor(22, 163, 74);
-        doc.text(`Pontos Fortes (≥ 4.0): ${fortes.length ? fortes.join(", ") : "Em consolidação"}`, 20, yCursor);
-        yCursor += 5;
+        blocosDiag.forEach(b => {
+          const linhasDiag = doc.splitTextToSize(b.texto, larguraUtil);
+          const alt = linhasDiag.length * 4.8 + 1.5;
+          verificarQuebraPagina(alt);
+          doc.setTextColor(b.cor[0], b.cor[1], b.cor[2]);
+          doc.text(linhasDiag, margemEsq, yCursor);
+          yCursor += alt;
+        });
 
-        doc.setTextColor(180, 110, 0);
-        doc.text(`Em Evolução (3.0 a 3.9): ${evolucao.length ? evolucao.join(", ") : "Nenhum"}`, 20, yCursor);
-        yCursor += 5;
-
-        doc.setTextColor(220, 38, 38);
-        doc.text(`Pontos Fracos (< 3.0): ${fracos.length ? fracos.join(", ") : "Nenhum ponto crítico"}`, 20, yCursor);
-        yCursor += 6.5;
-
+        verificarQuebraPagina(8);
+        yCursor += 1.5;
         doc.setFont("helvetica", "normal");
         doc.setTextColor(0, 0, 0);
         doc.setFontSize(8.5);
-        doc.text("Escala: 1 Inicial  |  2 Básico  |  3 Regular  |  4 Bom  |  5 Excelente", 20, yCursor);
-        yCursor += 7;
+        doc.text("Escala: 1 Inicial  |  2 Básico  |  3 Regular  |  4 Bom  |  5 Excelente", margemEsq, yCursor);
+        yCursor += 8;
 
         const cons = (a.consideracoes || "").trim();
         if (cons) {
-          if (yCursor > 260) { doc.addPage(); yCursor = 25; }
+          verificarQuebraPagina(16);
           doc.setFont("helvetica", "bold");
           doc.setFontSize(10.5);
-          doc.text("Considerações do Professor:", 20, yCursor);
+          doc.setTextColor(0, 0, 0);
+          doc.text("Considerações do Professor:", margemEsq, yCursor);
+          yCursor += 6;
+
           doc.setFont("helvetica", "normal");
           doc.setFontSize(10);
-          const linhas = doc.splitTextToSize(cons, 170);
-          doc.text(linhas, 20, yCursor + 5.5);
+
+          // Divide em parágrafos para justificar cada bloco respeitando quebras de linha e limite do rodapé
+          const paragrafos = cons.split(/\n+/).filter(p => p.trim().length > 0);
+          paragrafos.forEach(parag => {
+            const pLimpo = parag.trim();
+            const linhasParag = doc.splitTextToSize(pLimpo, larguraUtil);
+            const alturaParag = linhasParag.length * 5.2 + 3;
+            verificarQuebraPagina(alturaParag);
+
+            doc.text(pLimpo, margemEsq, yCursor, {
+              align: "justify",
+              maxWidth: larguraUtil
+            });
+            yCursor += alturaParag;
+          });
         }
 
         aplicarCabecalhoRodapePDF(doc, "Relatório Técnico de Desempenho", logoBase64);
@@ -2592,6 +2631,7 @@
         alert("Erro ao gerar relatório técnico: " + erro.message);
       }
     }
+
 
          function atualizarPreviaHistorico() {
       const box = document.getElementById("previa-historico");
