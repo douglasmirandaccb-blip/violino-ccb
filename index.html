@@ -2678,35 +2678,58 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
       }, 2000);
-    }
-
-         async function exportarPDF() {
+    }    async function exportarPDF() {
       try {
         const a = alunos.find(x => x.id === alunoId);
         if (!a) return alert("Selecione um aluno primeiro.");
-        const regs = Object.values(db[alunoId] || {})
+
+        const regs = Object.entries(db[alunoId] || {})
+          .map(([chave, r]) => ({ ...r, _chave: chave }))
           .filter(r => r.status !== "Pendente" || r.obs)
-          .sort((x, y) => (y.data || "").localeCompare(x.data || ""));
+          .sort((x, y) => {
+            const cmpData = (y.data || "").localeCompare(x.data || "");
+            if (cmpData !== 0) return cmpData;
+            const ordX = Number(x.ordemAtualizacao || 0);
+            const ordY = Number(y.ordemAtualizacao || 0);
+            if (ordY !== ordX) return ordY - ordX;
+            const pagX = parseInt(x.pagina, 10) || 0;
+            const pagY = parseInt(y.pagina, 10) || 0;
+            if (pagY !== pagX) return pagY - pagX;
+            const idxX = parseInt((x._chave.split("_")[1] || "0"), 10);
+            const idxY = parseInt((y._chave.split("_")[1] || "0"), 10);
+            return idxY - idxX;
+          });
+
         if (!regs.length) return alert("Avalie pelo menos uma lição antes de gerar o PDF.");
+
         const base = ["https", ":"].join("") + "//" + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/";
         if (!window.jspdf) await carregarScript(base + "jspdf/2.5.1/jspdf.umd.min.js");
         if (!window.jspdf.jsPDF.API.autoTable) await carregarScript(base + "jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
 
         const { jsPDF } = window.jspdf;
-        const doc = new jsPDF();
+        const doc = new jsPDF({ unit: "mm", format: "a4" });
         const logoBase64 = await obterLogoDataURL();
+
+                // Margens idênticas ao cabeçalho e rodapé (14mm esquerda e 14mm direita -> largura útil = 182mm)
+        const margemEsq = 14;
+        const margemDir = 14;
+        const larguraUtil = doc.internal.pageSize.getWidth() - margemEsq - margemDir;
+        const limiteInferiorSeguro = 272; // Linha do rodapé fica em 280mm (deixa 8mm de respiro seguro)
 
         doc.setTextColor(0, 0, 0);
         doc.setFont("helvetica", "bold");
         doc.setFontSize(11);
-        doc.text(`Aluno(a): ${a.nome}`, 20, 41);
+        doc.text(`Aluno(a): ${a.nome}`, margemEsq, 41);
         doc.setFont("helvetica", "normal");
 
         doc.autoTable({
           startY: 46,
-          margin: { top: 30, left: 20, right: 20, bottom: 20 },
+          margin: { top: 24, left: margemEsq, right: margemDir, bottom: 25 },
+          tableWidth: larguraUtil,
+          rowPageBreak: "avoid",
+
           theme: "plain",
-          head: [["Data", "Método", "Página", "Lição", "Situação", "Observação"]],
+          head: [["Data", "Método", "Pág.", "Lição", "Situação", "Observação / Parecer"]],
           body: regs.map(r => {
             const tituloLimpo = (r.titulo || "").replace(/^.*?\((.*?)\)$/, "$1") || r.titulo;
             return [
@@ -2718,14 +2741,15 @@
               r.obs || "-"
             ];
           }),
-                      styles: {
+          styles: {
             font: "helvetica",
-            fontSize: 10.5,
+            fontSize: 9.5,
             textColor: "#000000",
-            cellPadding: { top: 3.5, right: 2.5, bottom: 3.5, left: 2.5 },
+            cellPadding: { top: 3, right: 2, bottom: 3, left: 2 },
             lineColor: "#cccccc",
             lineWidth: { bottom: 0.2 },
-            overflow: "linebreak"
+            overflow: "linebreak",
+            valign: "top"
           },
           headStyles: {
             fontStyle: "bold",
@@ -2734,26 +2758,71 @@
             lineColor: "#000000",
             lineWidth: { top: 0.5, bottom: 0.5 }
           },
-
-
-
-                   columnStyles: {
-            0: { halign: "center", cellWidth: 25 },
-            1: { cellWidth: 26 },
-            2: { halign: "center", cellWidth: 18},
-            3: { cellWidth: 48 },
-            4: { halign: "center", cellWidth: 25 },
-            5: { cellWidth: "auto" }
+                  columnStyles: {
+            0: { halign: "center", cellWidth: 22 },
+            1: { halign: "left", cellWidth: 27 },
+            2: { halign: "center", cellWidth: 14 },
+            3: { halign: "left", cellWidth: 40 },
+            4: { halign: "center", cellWidth: 22 },
+            5: { halign: "justify", cellWidth: 57 }
           }
 
         });
+
+        // Bloco de Parecer Técnico / Observações detalhadas com texto 100% justificado e quebra antes do rodapé
+        const regsComObsLonga = regs.filter(r => r.obs && r.obs.trim().length > 40);
+        if (regsComObsLonga.length > 0) {
+          let cursorY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 50) + 8;
+
+          if (cursorY + 18 > limiteInferiorSeguro) {
+            doc.addPage();
+            cursorY = 24;
+          }
+
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(10.5);
+          doc.text("Parecer Técnico e Observações Pedagógicas:", margemEsq, cursorY);
+          cursorY += 6;
+
+          regsComObsLonga.forEach(r => {
+            const dataFmt = r.data ? r.data.split("-").reverse().join("/") : "-";
+            const tituloLimpo = (r.titulo || "").replace(/^.*?\((.*?)\)$/, "$1") || r.titulo;
+            const cabecalhoItem = `${dataFmt} — ${r.metodo || "Método"} (Pág. ${r.pagina || "-"} | ${tituloLimpo}):`;
+            const textoParecer = r.obs.trim();
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10);
+            const linhasTexto = doc.splitTextToSize(textoParecer, larguraUtil);
+            const alturaBloco = 6 + (linhasTexto.length * 5) + 4;
+
+            // Pula para a próxima página antes de invadir o rodapé
+            if (cursorY + alturaBloco > limiteInferiorSeguro) {
+              doc.addPage();
+              cursorY = 24;
+            }
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9.5);
+            doc.text(cabecalhoItem, margemEsq, cursorY);
+            cursorY += 5;
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(10);
+            doc.text(textoParecer, margemEsq, cursorY, {
+              align: "justify",
+              maxWidth: larguraUtil
+            });
+            cursorY += (linhasTexto.length * 5) + 4;
+          });
+        }
 
         aplicarCabecalhoRodapePDF(doc, "Boletim de Estudos", logoBase64);
         baixarArquivoBlob(doc.output("blob"), "Relatorio_" + a.nome.split(" ")[0] + ".pdf");
       } catch (erro) {
         alert("Erro ao gerar PDF: " + erro.message);
       }
-         }
+    }
+
 
        async function exportarExcel() {
       try {
