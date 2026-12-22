@@ -687,19 +687,19 @@
           <option value="todos">Todos os alunos cadastrados</option>
         </select>
       </div>
-      <div class="campo-bloco">
-        <label class="campo-label">Método:</label>
-        <select id="lote-metodo">
-          <option value="MSA">MSA </option>
+        <div class="campo-bloco">
+        <label class="campo-label">Método / Livro *</label>
+        <select id="lote-metodo" onchange="alternarModoLoteMetodo()">
+          <option value="MSA">MSA</option>
           <option value="VIOLINO_CCB">Método CCB</option>
-          <option value="LAOUREUX_1">N. Laoureux — Volume 1</option>
-          <option value="LAOUREUX_3">N. Laoureux — Volume 3</option>
-          <option value="HANS_SITT_1">Hans Sitt — 1 (Op. 32)</option>
-          <option value="HINARIO_5">Hinário nº 5 (480 Hinos)</option>
+          <option value="LAOUREUX_1">N. Laoureux — Vol. 1</option>
+          <option value="LAOUREUX_3">N. Laoureux — Vol. 3</option>
+          <option value="HANS_SITT_1">Hans Sitt</option>
+          <option value="HINARIO_5">Hinário nº 5</option>
         </select>
       </div>
-      
-      <div style="display:flex; gap:10px;">
+
+      <div id="lote-box-paginas" style="display:flex; gap:10px;">
         <div class="campo-bloco" style="flex:1;">
           <label class="campo-label">Da Página nº *</label>
           <input type="text" id="lote-de-pagina" placeholder="Ex: 1">
@@ -709,6 +709,29 @@
           <input type="text" id="lote-ate-pagina" placeholder="Ex: 25">
         </div>
       </div>
+
+      <div id="lote-box-hinos" style="display:none; border:1px solid #cbd5e1; border-radius:8px; padding:10px; background:#f8fafc; margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label class="campo-label" style="margin:0;">🎵 Selecione os Hinos (<span id="lote-hinos-contagem">0</span> marcados)</label>
+          <button type="button" onclick="limparHinosLote()" class="btn-mini" style="color:#dc2626;">Limpar tudo</button>
+        </div>
+
+        <div id="lote-abas-hinos" style="display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px;">
+          <button type="button" class="btn-mini" onclick="mudarFaixaHinosLote(1, 100, this)">1–100</button>
+          <button type="button" class="btn-mini" onclick="mudarFaixaHinosLote(101, 200, this)">101–200</button>
+          <button type="button" class="btn-mini" onclick="mudarFaixaHinosLote(201, 300, this)">201–300</button>
+          <button type="button" class="btn-mini" onclick="mudarFaixaHinosLote(301, 400, this)">301–400</button>
+          <button type="button" class="btn-mini" onclick="mudarFaixaHinosLote(401, 480, this)">401–480</button>
+        </div>
+
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <input type="text" id="lote-busca-hino" placeholder="Filtrar número ou nome do hino..." oninput="renderizarCheckboxesHinosLote()" style="flex:1; padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.82rem;">
+          <button type="button" onclick="marcarFaixaAtualLote()" class="btn-mini">✅ Marcar faixa</button>
+        </div>
+
+        <div id="lote-lista-hinos-check" style="max-height:210px; overflow-y:auto; background:#fff; border:1px solid #e2e8f0; border-radius:6px; padding:6px; display:flex; flex-direction:column; gap:4px;"></div>
+      </div>
+
 
         <div style="display:flex; gap:10px;">
         <div class="campo-bloco" style="flex:1;">
@@ -3103,13 +3126,105 @@
     }
 
 
-      function abrirModalLote() {
+          let hinosSelecionadosLote = new Set();
+    let faixaHinoIni = 1;
+    let faixaHinoFim = 100;
+
+    function alternarModoLoteMetodo() {
+      const met = document.getElementById("lote-metodo").value;
+      const isHinario = (met === "HINARIO_5");
+      const boxPags = document.getElementById("lote-box-paginas");
+      const boxHinos = document.getElementById("lote-box-hinos");
+      if (boxPags) boxPags.style.display = isHinario ? "none" : "flex";
+      if (boxHinos) boxHinos.style.display = isHinario ? "block" : "none";
+
+      if (isHinario) {
+        const regSelect = document.getElementById("lote-regra-data");
+        if (regSelect && regSelect.value === "periodo7") {
+          regSelect.value = "fixa";
+        }
+        renderizarCheckboxesHinosLote();
+      }
+    }
+
+    function mudarFaixaHinosLote(ini, fim, btn) {
+      faixaHinoIni = ini;
+      faixaHinoFim = fim;
+      document.querySelectorAll("#lote-abas-hinos button").forEach(b => {
+        b.style.background = "";
+        b.style.color = "";
+      });
+      if (btn) {
+        btn.style.background = "#1e3a8a";
+        btn.style.color = "#fff";
+      }
+      renderizarCheckboxesHinosLote();
+    }
+
+    function toggleHinoLote(hinoId, marcado) {
+      if (marcado) hinosSelecionadosLote.add(hinoId);
+      else hinosSelecionadosLote.delete(hinoId);
+      const cont = document.getElementById("lote-hinos-contagem");
+      if (cont) cont.innerText = hinosSelecionadosLote.size;
+    }
+
+    function limparHinosLote() {
+      hinosSelecionadosLote.clear();
+      const cont = document.getElementById("lote-hinos-contagem");
+      if (cont) cont.innerText = "0";
+      renderizarCheckboxesHinosLote();
+    }
+
+    function marcarFaixaAtualLote() {
+      const todosHinos = CATALOGO_METODOS.HINARIO_5 || [];
+      todosHinos.forEach(h => {
+        const num = Number(h.pagina);
+        if (num >= faixaHinoIni && num <= faixaHinoFim) {
+          hinosSelecionadosLote.add(h.id);
+        }
+      });
+      const cont = document.getElementById("lote-hinos-contagem");
+      if (cont) cont.innerText = hinosSelecionadosLote.size;
+      renderizarCheckboxesHinosLote();
+    }
+
+    function renderizarCheckboxesHinosLote() {
+      const container = document.getElementById("lote-lista-hinos-check");
+      if (!container) return;
+      const termo = (document.getElementById("lote-busca-hino")?.value || "").toLowerCase().trim();
+      const todosHinos = CATALOGO_METODOS.HINARIO_5 || [];
+
+      const filtrados = todosHinos.filter(h => {
+        const num = Number(h.pagina);
+        if (termo) {
+          return h.titulo.toLowerCase().includes(termo) || String(num) === termo;
+        }
+        return num >= faixaHinoIni && num <= faixaHinoFim;
+      });
+
+      container.innerHTML = filtrados.map(h => {
+        const checked = hinosSelecionadosLote.has(h.id) ? "checked" : "";
+        return `
+          <label style="display:flex; align-items:center; gap:8px; padding:4px 6px; border-bottom:1px solid #f1f5f9; font-size:0.82rem; cursor:pointer;">
+            <input type="checkbox" ${checked} onchange="toggleHinoLote('${h.id}', this.checked)">
+            <span>${h.titulo}</span>
+          </label>`;
+      }).join("") || '<span style="font-size:0.8rem; color:#64748b;">Nenhum hino encontrado.</span>';
+    }
+
+    function abrirModalLote() {
       document.getElementById("lote-metodo").value = document.getElementById("select-metodo").value;
       const alAtual = alunos.find(x => x.id === alunoId);
       document.getElementById("lote-data-inicio").value = (alAtual && alAtual.dataCadastro) ? alAtual.dataCadastro : "";
       document.getElementById("lote-data").value = obterDataHojeLocalISO();
       document.getElementById("lote-de-pagina").value = "1";
       document.getElementById("lote-ate-pagina").value = "";
+      hinosSelecionadosLote.clear();
+      faixaHinoIni = 1;
+      faixaHinoFim = 100;
+      const cont = document.getElementById("lote-hinos-contagem");
+      if (cont) cont.innerText = "0";
+      alternarModoLoteMetodo();
       document.getElementById("modal-lote").classList.add("open");
     }
 
@@ -3145,34 +3260,43 @@
       return datas.length ? datas : [dataFimIso];
     }
 
-        function executarPreenchimentoLote() {
+    function executarPreenchimentoLote() {
       const destino = document.getElementById("lote-destino").value;
       const metKey = document.getElementById("lote-metodo").value;
-      const pagInicial = parseInt(document.getElementById("lote-de-pagina").value, 10) || 1;
-      const pagLimite = parseInt(document.getElementById("lote-ate-pagina").value, 10);
+      const isHinario = (metKey === "HINARIO_5");
       const dataInicio = document.getElementById("lote-data-inicio").value;
       const dataBase = document.getElementById("lote-data").value || obterDataHojeLocalISO();
       const regraData = document.getElementById("lote-regra-data").value;
       const notaPadrao = parseInt(document.getElementById("lote-nota").value, 10) || 3;
 
-      if (!pagLimite || pagLimite < pagInicial) {
-        return alert("Informe uma Página Final maior ou igual à Página Inicial.");
+      let paginasMetodo = [];
+
+      if (isHinario) {
+        if (hinosSelecionadosLote.size === 0) {
+          return alert("Marque pelo menos um hino na lista de checkboxes.");
+        }
+        paginasMetodo = (CATALOGO_METODOS.HINARIO_5 || []).filter(item => hinosSelecionadosLote.has(item.id));
+      } else {
+        const pagInicial = parseInt(document.getElementById("lote-de-pagina").value, 10) || 1;
+        const pagLimite = parseInt(document.getElementById("lote-ate-pagina").value, 10);
+        if (!pagLimite || pagLimite < pagInicial) {
+          return alert("Informe uma Página Final maior ou igual à Página Inicial.");
+        }
+        paginasMetodo = (CATALOGO_METODOS[metKey] || []).filter(item => {
+          const p = Number(item.pagina);
+          return p >= pagInicial && p <= pagLimite;
+        });
       }
 
       if (regraData === "periodo7" && !dataInicio) {
         return alert("Informe a Data de Início para distribuir as aulas de 7 em 7 dias.");
       }
 
-      const listaAlunos = destino === "todos" ? alunos : alunos.filter(x => x.id === alunoId);
-      const paginasMetodo = (CATALOGO_METODOS[metKey] || []).filter(item => {
-        const p = Number(item.pagina);
-        return p >= pagInicial && p <= pagLimite;
-      });
       if (!paginasMetodo.length) {
-        return alert("Nenhuma página encontrada nesse intervalo de páginas para este método.");
+        return alert("Nenhum item encontrado para preencher.");
       }
 
-
+      const listaAlunos = destino === "todos" ? alunos : alunos.filter(x => x.id === alunoId);
       const selectMet = document.getElementById("lote-metodo");
       const metNome = selectMet.options[selectMet.selectedIndex].text.split("—")[0].trim();
       let totalCriados = 0;
@@ -3188,7 +3312,7 @@
           exs.forEach((exNome, exIdx) => {
             const regKey = item.id + "_" + exIdx;
             const atual = db[al.id][regKey];
-            if (!atual || atual.status === "Pendente") {
+            if (!atual || atual.status === "Pendente" || isHinario) {
               pendentes.push({ item, exNome, exIdx, regKey, atual, pagIdx });
             }
           });
@@ -3231,6 +3355,7 @@
             pagina: p.item.pagina,
             data: dataCalculada,
             status: "Aprovado",
+            ordemAtualizacao: Date.now() + idx,
             obs: p.atual ? (p.atual.obs || "") : ""
           };
           PILARES_LISTA.forEach(pl => { novoReg[pl.key] = notaPadrao; });
@@ -3250,8 +3375,8 @@
       atualizarPreviaHistorico();
       const dataIniBr = dataMaisAntiga.split("-").reverse().join("/");
       const dataFimBr = dataBase.split("-").reverse().join("/");
-      alert(`Concluído! ${totalCriados} lições distribuídas de ${dataIniBr} até ${dataFimBr} (de 7 em 7 dias) e sincronizadas na nuvem.`);
-    }
+      alert(Concluído! ${totalCriados} registro(s) lançado(s) de ${dataIniBr} até ${dataFimBr} e sincronizados na nuvem.);
+     }      
 
     function desfazerUltimoLote() {
       const salvo = localStorage.getItem("ccb_ultimo_lote_undo");
