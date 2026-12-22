@@ -2139,6 +2139,7 @@
 
     function obterExerciciosDaPagina(item) {
       if (item.exercicios && item.exercicios.length) return item.exercicios;
+      if (String(item.id || "").startsWith("HINO_")) return [item.titulo];
       const match = item.titulo.match(/(\d+)\s*a\s*(\d+)/i);
       if (match) {
         const ini = parseInt(match[1]), fim = parseInt(match[2]), lista = [];
@@ -2147,6 +2148,7 @@
       }
       return ["Lição 1"];
     }
+
 
     function adicionarExercicioNaPagina(itemId) {
       const met = document.getElementById("select-metodo").value;
