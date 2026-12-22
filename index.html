@@ -527,21 +527,36 @@
 
 
       <section id="tab-relatorios" class="tab-section">
-        <div class="card">
-          <h2>📄 Exportar Boletim do Aluno</h2>
-            <div class="export-buttons">
-            <button class="btn-export btn-pdf" onclick="exportarPDF()">📕 Baixar Relatório em PDF</button>
-            <button class="btn-export btn-excel" onclick="exportarExcel()">📗 Baixar Planilha Excel (.xlsx)</button>
-            <button class="btn-export" style="background:var(--primaria);" onclick="exportarBackup()">☁️ Salvar Backup Completo (.json)</button>
-            <button class="btn-export" style="background:#475569;" onclick="document.getElementById('input-restaurar').click()">📥 Restaurar Backup (.json)</button>
-            <input type="file" id="input-restaurar" accept=".json" style="display:none;" onchange="importarBackup(event)">
+          <div class="card">
+          <h3 style="font-size:1rem; color:var(--primaria); margin-bottom:0.6rem;">Histórico Registrado</h3>
+          
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
+            <select id="rel-filtro-metodo" onchange="atualizarPreviaHistorico()" style="flex:1; min-width:140px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem;">
+              <option value="Todos">Todos os Métodos</option>
+              <option value="MSA">MSA</option>
+              <option value="Método CCB">Método CCB</option>
+              <option value="N. Laoureux — Vol. 1">N. Laoureux — Vol. 1</option>
+              <option value="N. Laoureux — Vol. 3">N. Laoureux — Vol. 3</option>
+              <option value="Hans Sitt">Hans Sitt</option>
+              <option value="Hinário nº 5">Hinário nº 5</option>
+            </select>
+
+            <select id="rel-filtro-status" onchange="atualizarPreviaHistorico()" style="flex:1; min-width:130px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem;">
+              <option value="Todos">Todas Situações</option>
+              <option value="Aprovado">🟢 Aprovado</option>
+              <option value="Repassar">🟡 Repassar</option>
+              <option value="Reprovado">🔴 Reprovado</option>
+            </select>
+
+            <input type="date" id="rel-filtro-data-ini" onchange="atualizarPreviaHistorico()" title="Data Inicial" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem;">
+            <input type="date" id="rel-filtro-data-fim" onchange="atualizarPreviaHistorico()" title="Data Final" style="padding:5px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem;">
+
+            <button type="button" onclick="limparFiltrosRelatorio()" class="btn-mini" style="padding:6px 10px; background:#e2e8f0; color:#334155; font-weight:600;">Limpar</button>
           </div>
 
-        </div>
-        <div class="card">
-          <h3 style="font-size:1rem; color:var(--primaria); margin-bottom:0.4rem;">Histórico Registrado</h3>
           <div id="previa-historico"></div>
         </div>
+
       </section>
     </main>
 
@@ -2707,12 +2722,30 @@
     }
 
 
-         function atualizarPreviaHistorico() {
-      const box = document.getElementById("previa-historico");
-      if (!box) return;
-      const regs = Object.entries(db[alunoId] || {})
+      function limparFiltrosRelatorio() {
+      document.getElementById("rel-filtro-metodo").value = "Todos";
+      document.getElementById("rel-filtro-status").value = "Todos";
+      document.getElementById("rel-filtro-data-ini").value = "";
+      document.getElementById("rel-filtro-data-fim").value = "";
+      atualizarPreviaHistorico();
+    }
+
+    function obterRegistrosFiltradosRelatorio() {
+      const fMet = document.getElementById("rel-filtro-metodo")?.value || "Todos";
+      const fSit = document.getElementById("rel-filtro-status")?.value || "Todos";
+      const fIni = document.getElementById("rel-filtro-data-ini")?.value || "";
+      const fFim = document.getElementById("rel-filtro-data-fim")?.value || "";
+
+      return Object.entries(db[alunoId] || {})
         .map(([chave, r]) => ({ ...r, _chave: chave }))
-        .filter(r => r.status !== "Pendente" || r.obs)
+        .filter(r => {
+          if (r.status === "Pendente" && !r.obs) return false;
+          if (fMet !== "Todos" && !(r.metodo || "").includes(fMet)) return false;
+          if (fSit !== "Todos" && r.status !== fSit) return false;
+          if (fIni && (!r.data || r.data < fIni)) return false;
+          if (fFim && (!r.data || r.data > fFim)) return false;
+          return true;
+        })
         .sort((a, b) => {
           const cmpData = (b.data || "").localeCompare(a.data || "");
           if (cmpData !== 0) return cmpData;
@@ -2729,14 +2762,19 @@
           const idxB = parseInt((b._chave.split("_")[1] || "0"), 10);
           return idxB - idxA;
         });
+    }
 
+    function atualizarPreviaHistorico() {
+      const box = document.getElementById("previa-historico");
+      if (!box) return;
+      const regs = obterRegistrosFiltradosRelatorio();
 
       if (!regs.length) {
-        box.innerHTML = `<p style="font-size:0.95rem; color:#000000; margin-top:0.75rem;">Nenhuma lição avaliada para este aluno até o momento.</p>`;
+        box.innerHTML = `<p style="font-size:0.95rem; color:#000000; margin-top:0.75rem;">Nenhuma lição encontrada para os filtros selecionados.</p>`;
         return;
       }
 
-            const linhas = regs.map(r => {
+      const linhas = regs.map(r => {
         const dataFmt = r.data ? r.data.split("-").reverse().join("/") : "-";
         const tituloLimpo = (r.titulo || "").replace(/^.*?\((.*?)\)$/, "$1") || r.titulo;
         return `
@@ -2751,6 +2789,7 @@
       }).join("");
 
       box.innerHTML = `
+        <div style="font-size:0.82rem; color:#475569; margin-bottom:6px; font-weight:600;">Exibindo ${regs.length} registro(s)</div>
         <div class="tabela-abnt-wrap">
           <table class="tabela-abnt">
             <thead>
@@ -2766,9 +2805,7 @@
             <tbody>${linhas}</tbody>
           </table>
         </div>`;
-
     }
-
 
       function carregarScript(url) {
       return new Promise((resolve, reject) => {
@@ -2792,12 +2829,18 @@
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
       }, 2000);
-    }    async function exportarPDF() {
+    }   
+    
+    async function exportarPDF() {
+      try {
+            async function exportarPDF() {
       try {
         const a = alunos.find(x => x.id === alunoId);
         if (!a) return alert("Selecione um aluno primeiro.");
 
-        const regs = Object.entries(db[alunoId] || {})
+        const regs = obterRegistrosFiltradosRelatorio();
+        if (!regs.length) return alert("Nenhuma lição encontrada com os filtros atuais para gerar o PDF.");
+
           .map(([chave, r]) => ({ ...r, _chave: chave }))
           .filter(r => r.status !== "Pendente" || r.obs)
           .sort((x, y) => {
