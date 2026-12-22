@@ -2137,9 +2137,12 @@
       if (id === "tab-relatorios") atualizarPreviaHistorico();
     }
 
-    function obterExerciciosDaPagina(item) {
+     function obterExerciciosDaPagina(item) {
       if (item.exercicios && item.exercicios.length) return item.exercicios;
-      if (String(item.id || "").startsWith("HINO_")) return [item.titulo];
+      if (String(item.id || "").startsWith("HINO_")) {
+        const nomeLimpo = item.titulo.replace(/\s*\([^)]*\)/g, "").replace(/['"]/g, "").trim();
+        return [nomeLimpo];
+      }
       const match = item.titulo.match(/(\d+)\s*a\s*(\d+)/i);
       if (match) {
         const ini = parseInt(match[1]), fim = parseInt(match[2]), lista = [];
@@ -2148,6 +2151,7 @@
       }
       return ["Lição 1"];
     }
+
 
 
     function adicionarExercicioNaPagina(itemId) {
@@ -2198,7 +2202,7 @@
     }
 
 
-        function atualizarCampoExercicio(itemId, exIdx, exNome, campo, valor, reRender) {
+      function atualizarCampoExercicio(itemId, exIdx, exNome, campo, valor, reRender) {
       const met = document.getElementById("select-metodo").value;
       const item = CATALOGO_METODOS[met].find(x => x.id === itemId);
       const reg = garantirRegistro(item, exIdx, exNome);
@@ -2345,8 +2349,8 @@
         });
       
         card.innerHTML = `<div class="licao-header"><div><span class="licao-titulo">${item.titulo}</span></div><div style="display:flex; align-items:center; gap:6px;"><span class="licao-pag">Pág. ${item.pagina}</span><button type="button" onclick="excluirRegistroPagina('${item.id}')" title="Excluir registro desta lição" style="background:none; border:1px solid #fca5a5; color:#dc2626; border-radius:6px; padding:2px 6px; font-size:0.78rem; cursor:pointer;">🗑️</button></div></div>${linhasHtml}`;
-
-      });
+        box.appendChild(card);
+     });
     }
 
     function salvarConsideracoesAluno(texto) {
