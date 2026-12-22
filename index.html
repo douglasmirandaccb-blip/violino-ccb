@@ -2833,29 +2833,11 @@
     
     async function exportarPDF() {
       try {
-            async function exportarPDF() {
-      try {
         const a = alunos.find(x => x.id === alunoId);
         if (!a) return alert("Selecione um aluno primeiro.");
 
         const regs = obterRegistrosFiltradosRelatorio();
         if (!regs.length) return alert("Nenhuma lição encontrada com os filtros atuais para gerar o PDF.");
-
-          .map(([chave, r]) => ({ ...r, _chave: chave }))
-          .filter(r => r.status !== "Pendente" || r.obs)
-          .sort((x, y) => {
-            const cmpData = (y.data || "").localeCompare(x.data || "");
-            if (cmpData !== 0) return cmpData;
-            const ordX = Number(x.ordemAtualizacao || 0);
-            const ordY = Number(y.ordemAtualizacao || 0);
-            if (ordY !== ordX) return ordY - ordX;
-            const pagX = parseInt(x.pagina, 10) || 0;
-            const pagY = parseInt(y.pagina, 10) || 0;
-            if (pagY !== pagX) return pagY - pagX;
-            const idxX = parseInt((x._chave.split("_")[1] || "0"), 10);
-            const idxY = parseInt((y._chave.split("_")[1] || "0"), 10);
-            return idxY - idxX;
-          });
 
         if (!regs.length) return alert("Avalie pelo menos uma lição antes de gerar o PDF.");
 
