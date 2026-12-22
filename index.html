@@ -249,6 +249,9 @@
       word-wrap: break-word;
       overflow-wrap: break-word;
     }
+    
+       
+       
        .tabela-abnt .col-data { width: 100px; text-align: center; white-space: nowrap; }
     .tabela-abnt .col-metodo { width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .tabela-abnt .col-pag { width: 65px; text-align: center; white-space: nowrap; }
@@ -2348,7 +2351,19 @@
             </div>`;
         });
       
-        card.innerHTML = `<div class="licao-header" style="grid-column: 1 / -1; width: 100%;"><div><span class="licao-titulo">${item.titulo}</span></div><div style="display:flex; align-items:center; gap:6px;"><span class="licao-pag">Pág. ${item.pagina}</span><button type="button" onclick="excluirRegistroPagina('${item.id}')" title="Excluir registro desta lição" style="background:none; border:1px solid #fca5a5; color:#dc2626; border-radius:6px; padding:2px 6px; font-size:0.78rem; cursor:pointer;">🗑️</button></div></div>${linhasHtml}`;
+        card.innerHTML = `
+          <div class="pagina-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem; padding-bottom:0.65rem; border-bottom:1px solid var(--borda-sutil); width:100%;">
+            <div>
+              <strong style="font-size:1rem; color:var(--primaria);">${item.titulo}</strong>
+              <span style="display:inline-block; margin-left:6px; font-size:0.82rem; color:var(--cinza); font-weight:600;">• Pág. ${item.pagina}</span>
+            </div>
+            <div class="pagina-acoes" style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="btn-mini" onclick="adicionarExercicioNaPagina('${item.id}')" title="Adicionar exercício nesta página">+ Lição</button>
+              <button type="button" class="btn-mini" onclick="excluirRegistroPagina('${item.id}')" title="Excluir registro desta página" style="color:#dc2626; border-color:#fca5a5;">🗑️ Excluir</button>
+            </div>
+          </div>
+          ${linhasHtml}`;
+
         box.appendChild(card);
      });
     }
