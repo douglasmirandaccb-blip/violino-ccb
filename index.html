@@ -2348,7 +2348,7 @@
             </div>`;
         });
       
-        card.innerHTML = `<div class="licao-header"><div><span class="licao-titulo">${item.titulo}</span></div><div style="display:flex; align-items:center; gap:6px;"><span class="licao-pag">Pág. ${item.pagina}</span><button type="button" onclick="excluirRegistroPagina('${item.id}')" title="Excluir registro desta lição" style="background:none; border:1px solid #fca5a5; color:#dc2626; border-radius:6px; padding:2px 6px; font-size:0.78rem; cursor:pointer;">🗑️</button></div></div>${linhasHtml}`;
+        card.innerHTML = `<div class="licao-header" style="grid-column: 1 / -1; width: 100%;"><div><span class="licao-titulo">${item.titulo}</span></div><div style="display:flex; align-items:center; gap:6px;"><span class="licao-pag">Pág. ${item.pagina}</span><button type="button" onclick="excluirRegistroPagina('${item.id}')" title="Excluir registro desta lição" style="background:none; border:1px solid #fca5a5; color:#dc2626; border-radius:6px; padding:2px 6px; font-size:0.78rem; cursor:pointer;">🗑️</button></div></div>${linhasHtml}`;
         box.appendChild(card);
      });
     }
