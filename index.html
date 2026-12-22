@@ -531,15 +531,16 @@
           <h3 style="font-size:1rem; color:var(--primaria); margin-bottom:0.6rem;">Histórico Registrado</h3>
           
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; padding:10px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px;">
-            <select id="rel-filtro-metodo" onchange="atualizarPreviaHistorico()" style="flex:1; min-width:140px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem;">
+              <select id="rel-filtro-metodo" onchange="atualizarPreviaHistorico()" style="flex:1; min-width:140px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem;">
               <option value="Todos">Todos os Métodos</option>
               <option value="MSA">MSA</option>
-              <option value="Método CCB">Método CCB</option>
-              <option value="N. Laoureux — Vol. 1">N. Laoureux — Vol. 1</option>
-              <option value="N. Laoureux — Vol. 3">N. Laoureux — Vol. 3</option>
-              <option value="Hans Sitt">Hans Sitt</option>
-              <option value="Hinário nº 5">Hinário nº 5</option>
+              <option value="VIOLINO_CCB">Método CCB</option>
+              <option value="LAOUREUX_1">N. Laoureux — Vol. 1</option>
+              <option value="LAOUREUX_3">N. Laoureux — Vol. 3</option>
+              <option value="HANS_SITT_1">Hans Sitt</option>
+              <option value="HINARIO_5">Hinário nº 5</option>
             </select>
+
 
             <select id="rel-filtro-status" onchange="atualizarPreviaHistorico()" style="flex:1; min-width:130px; padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.85rem;">
               <option value="Todos">Todas Situações</option>
@@ -2730,22 +2731,36 @@
       atualizarPreviaHistorico();
     }
 
-    function obterRegistrosFiltradosRelatorio() {
+        function obterRegistrosFiltradosRelatorio() {
       const fMet = document.getElementById("rel-filtro-metodo")?.value || "Todos";
       const fSit = document.getElementById("rel-filtro-status")?.value || "Todos";
       const fIni = document.getElementById("rel-filtro-data-ini")?.value || "";
       const fFim = document.getElementById("rel-filtro-data-fim")?.value || "";
 
+      const pertenceAoMetodo = (chave, metTexto) => {
+        if (fMet === "Todos") return true;
+        const c = String(chave || "").toUpperCase();
+        const m = String(metTexto || "").toLowerCase();
+        if (fMet === "MSA") return c.startsWith("MSA_") || m.includes("msa");
+        if (fMet === "VIOLINO_CCB") return c.startsWith("VCCB_") || m.includes("ccb");
+        if (fMet === "LAOUREUX_1") return c.startsWith("L1_") || (m.includes("laoureux") && m.includes("1"));
+        if (fMet === "LAOUREUX_3") return c.startsWith("L3_") || (m.includes("laoureux") && m.includes("3"));
+        if (fMet === "HANS_SITT_1") return c.startsWith("HS1_") || m.includes("sitt");
+        if (fMet === "HINARIO_5") return c.startsWith("HINO_") || m.includes("hin");
+        return m.includes(fMet.toLowerCase());
+      };
+
       return Object.entries(db[alunoId] || {})
         .map(([chave, r]) => ({ ...r, _chave: chave }))
         .filter(r => {
           if (r.status === "Pendente" && !r.obs) return false;
-          if (fMet !== "Todos" && !(r.metodo || "").includes(fMet)) return false;
+          if (!pertenceAoMetodo(r._chave, r.metodo)) return false;
           if (fSit !== "Todos" && r.status !== fSit) return false;
           if (fIni && (!r.data || r.data < fIni)) return false;
           if (fFim && (!r.data || r.data > fFim)) return false;
           return true;
         })
+
         .sort((a, b) => {
           const cmpData = (b.data || "").localeCompare(a.data || "");
           if (cmpData !== 0) return cmpData;
