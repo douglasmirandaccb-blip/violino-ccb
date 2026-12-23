@@ -511,8 +511,24 @@
           </div>
         </div>
         <div style="position:relative; height:320px; margin:0.75rem 0 1rem 0; padding:8px; background:linear-gradient(180deg, #ffffff 0%, #faf9f6 100%); border:1px solid var(--borda-sutil); border-radius:12px;">
+                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:0.8rem;">
+          <span style="font-size:0.82rem; font-weight:700; color:var(--cinza); text-transform:uppercase; letter-spacing:0.04em;">Fundamentos Técnicos</span>
+          <div style="display:inline-flex; background:#f1f5f9; padding:3px; border-radius:8px; border:1px solid #e2e8f0;">
+            <button type="button" id="btn-tipo-radar" onclick="mudarTipoGrafico('radar')" style="padding:4px 10px; border:none; border-radius:6px; font-size:0.78rem; font-weight:700; cursor:pointer; background:#18181b; color:#fff;">🕸️ Radar</button>
+            <button type="button" id="btn-tipo-bar" onclick="mudarTipoGrafico('bar')" style="padding:4px 10px; border:none; border-radius:6px; font-size:0.78rem; font-weight:700; cursor:pointer; background:transparent; color:#475569;">📊 Barras</button>
+          </div>
+        </div>
+        <div style="position:relative; height:320px; margin:0.6rem 0 1rem 0; padding:8px; background:linear-gradient(180deg, #ffffff 0%, #faf9f6 100%); border:1px solid var(--borda-sutil); border-radius:12px;">
           <canvas id="graficoRadar"></canvas>
         </div>
+
+        <div style="margin-top:0.5rem; margin-bottom:1rem;">
+          <span style="display:block; font-size:0.82rem; font-weight:700; color:var(--cinza); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.5rem;">📈 Evolução Mensal (Média Geral)</span>
+          <div style="position:relative; height:190px; padding:8px; background:linear-gradient(180deg, #ffffff 0%, #faf9f6 100%); border:1px solid var(--borda-sutil); border-radius:12px;">
+            <canvas id="graficoEvolucao"></canvas>
+          </div>
+        </div>
+
 
           <div class="card" style="margin-top: 1.5rem; margin-bottom: 1.5rem; background: var(--branco);">
           <strong style="display:block; color:var(--primaria); font-size:0.9rem; margin-bottom:0.55rem;">📋 Escala de Avaliação Técnica (1 a 5):</strong>
@@ -2443,6 +2459,32 @@
         }
       };
 
+            window.tipoGraficoAtual = window.tipoGraficoAtual || "radar";
+      window.mudarTipoGrafico = function(novoTipo) {
+        window.tipoGraficoAtual = novoTipo;
+        const bRadar = document.getElementById("btn-tipo-radar");
+        const bBar = document.getElementById("btn-tipo-bar");
+        if (bRadar && bBar) {
+          bRadar.style.background = novoTipo === "radar" ? "#18181b" : "transparent";
+          bRadar.style.color = novoTipo === "radar" ? "#ffffff" : "#475569";
+          bBar.style.background = novoTipo === "bar" ? "#18181b" : "transparent";
+          bBar.style.color = novoTipo === "bar" ? "#ffffff" : "#475569";
+        }
+        atualizarDashboard();
+      };
+
+      const pluginFundoBranco = {
+        id: "fundoBrancoPDF",
+        beforeDraw: (c) => {
+          const ctx = c.ctx;
+          ctx.save();
+          ctx.globalCompositeOperation = "destination-over";
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.restore();
+        }
+      };
+
       if (chart) chart.destroy();
       const canvasEl = document.getElementById("graficoRadar");
       const isRadar = (window.tipoGraficoAtual === "radar");
@@ -2519,7 +2561,78 @@
         }
       });
 
+      // Gráfico de Evolução Mensal (Média Geral por Mês/Ano)
+      const canvasEvol = document.getElementById("graficoEvolucao");
+      if (canvasEvol) {
+        if (window.chartEvolucao) window.chartEvolucao.destroy();
+        const porMes = {};
+        regs.forEach(r => {
+          if (!r.data || r.data.length < 7) return;
+          const chaveMes = r.data.slice(0, 7); // YYYY-MM
+          const notasReg = PILARES_LISTA.map(p => obterNotaPilar(r, p.key));
+          const mediaReg = notasReg.reduce((a, b) => a + b, 0) / notasReg.length;
+          if (!porMes[chaveMes]) porMes[chaveMes] = { soma: 0, qtd: 0 };
+          porMes[chaveMes].soma += mediaReg;
+          porMes[chaveMes].qtd += 1;
+        });
 
+        const mesesOrdenados = Object.keys(porMes).sort();
+        const nomesMeses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+        const labelsMes = mesesOrdenados.map(ym => {
+          const [ano, mes] = ym.split("-");
+          return `${nomesMeses[Number(mes) - 1]}/${ano.slice(2)}`;
+        });
+        const valoresMes = mesesOrdenados.map(ym => Number((porMes[ym].soma / porMes[ym].qtd).toFixed(2)));
+
+        window.chartEvolucao = new Chart(canvasEvol, {
+          type: "line",
+          plugins: [pluginFundoBranco],
+          data: {
+            labels: labelsMes.length ? labelsMes : ["Sem histórico"],
+            datasets: [{
+              label: "Média Mensal",
+              data: valoresMes.length ? valoresMes :,
+              borderColor: "#16a34a",
+              backgroundColor: "rgba(22, 163, 74, 0.14)",
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.35,
+              pointBackgroundColor: "#b4945a",
+              pointBorderColor: "#ffffff",
+              pointBorderWidth: 2,
+              pointRadius: 5,
+              pointHoverRadius: 7
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: "#18181b",
+                padding: 8,
+                cornerRadius: 8,
+                callbacks: {
+                  label: (ctx) => ` Média no Mês: ${Number(ctx.raw).toFixed(1)} / 5.0`
+                }
+              }
+            },
+            scales: {
+              y: {
+                min: 0,
+                max: 5,
+                ticks: { stepSize: 1, color: "#64748b", font: { size: 10 } },
+                grid: { color: "#f1f5f9" }
+              },
+              x: {
+                ticks: { color: "#18181b", font: { size: 10, weight: "600" } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
 
       const comNota = medias.filter(m => m.qtd > 0);
       if (!comNota.length) {
