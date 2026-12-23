@@ -503,27 +503,18 @@
             <span id="dash-media-geral" class="badge">Média Geral: 0.0 / 5.0</span>
           </div>
           <div id="stats-gerais" class="dash-kpi-grid" style="margin-top:0.85rem;"></div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:0.8rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:0.8rem;">
           <span style="font-size:0.82rem; font-weight:700; color:var(--cinza); text-transform:uppercase; letter-spacing:0.04em;">Fundamentos Técnicos</span>
           <div style="display:inline-flex; background:#f1f5f9; padding:3px; border-radius:8px; border:1px solid #e2e8f0;">
             <button type="button" id="btn-tipo-radar" onclick="mudarTipoGrafico('radar')" style="padding:4px 10px; border:none; border-radius:6px; font-size:0.78rem; font-weight:700; cursor:pointer; background:#18181b; color:#fff;">🕸️ Radar</button>
             <button type="button" id="btn-tipo-bar" onclick="mudarTipoGrafico('bar')" style="padding:4px 10px; border:none; border-radius:6px; font-size:0.78rem; font-weight:700; cursor:pointer; background:transparent; color:#475569;">📊 Barras</button>
           </div>
         </div>
-        <div style="position:relative; width:100%; max-width:100%; overflow:hidden; height:320px; margin:0.6rem 0 1rem 0; padding:8px; background:linear-gradient(180deg, #ffffff 0%, #faf9f6 100%); border:1px solid var(--borda-sutil); border-radius:12px;">
+        <div style="position:relative; width:100%; max-width:100%; overflow:hidden; height:370px; margin:0.6rem 0 1rem 0; padding:12px; background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border:1px solid var(--borda-sutil); border-radius:12px;">
           <canvas id="graficoRadar"></canvas>
         </div>
 
-        <div style="width:100%; max-width:100%; margin-top:0.5rem; margin-bottom:1rem;">
-          <span style="display:block; font-size:0.82rem; font-weight:700; color:var(--cinza); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.5rem;">📈 Evolução Mensal (Média Geral)</span>
-          <div style="position:relative; width:100%; max-width:100%; overflow:hidden; height:190px; padding:8px; background:linear-gradient(180deg, #ffffff 0%, #faf9f6 100%); border:1px solid var(--borda-sutil); border-radius:12px;">
-            <canvas id="graficoEvolucao"></canvas>
-          </div>
-        </div>
-
-
-
-          <div class="card" style="margin-top: 1.5rem; margin-bottom: 1.5rem; background: var(--branco);">
+         <div class="card" style="margin-top: 1.5rem; margin-bottom: 1.5rem; background: var(--branco);">
           <strong style="display:block; color:var(--primaria); font-size:0.9rem; margin-bottom:0.55rem;">📋 Escala de Avaliação Técnica (1 a 5):</strong>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.45rem 0.85rem; font-size:0.84rem; line-height:1.5; color:var(--cinza);">
             <span><strong>1 — Inicial:</strong> Dificuldade acentuada / em construção</span>
@@ -2466,7 +2457,7 @@
         atualizarDashboard();
       };
 
-      if (chart) chart.destroy();
+            if (chart) chart.destroy();
       const canvasEl = document.getElementById("graficoRadar");
       const isRadar = (window.tipoGraficoAtual === "radar");
 
@@ -2480,19 +2471,20 @@
             data: medias.map(m => m.media),
             fill: isRadar,
             backgroundColor: isRadar
-              ? "rgba(180, 148, 90, 0.24)"
-              : medias.map(m => m.media >= 4 ? "rgba(22, 163, 74, 0.85)" : (m.media >= 3 ? "rgba(180, 148, 90, 0.88)" : "rgba(220, 38, 38, 0.82)")),
+              ? "rgba(22, 163, 74, 0.22)"
+              : medias.map(m => m.media >= 4 ? "rgba(21, 128, 61, 0.9)" : (m.media >= 3 ? "rgba(22, 163, 74, 0.75)" : "rgba(220, 38, 38, 0.82)")),
             borderColor: isRadar
-              ? "#b4945a"
-              : medias.map(m => m.media >= 4 ? "#15803d" : (m.media >= 3 ? "#92743f" : "#b91c1c")),
+              ? "#16a34a"
+              : medias.map(m => m.media >= 4 ? "#14532d" : (m.media >= 3 ? "#15803d" : "#b91c1c")),
             borderWidth: isRadar ? 2.5 : 1.5,
             borderRadius: isRadar ? 0 : 8,
-            pointBackgroundColor: medias.map(m => m.media >= 4 ? "#16a34a" : (m.media >= 3 ? "#b4945a" : "#dc2626")),
+            pointBackgroundColor: medias.map(m => m.media >= 3 ? "#15803d" : "#dc2626"),
             pointBorderColor: "#ffffff",
             pointBorderWidth: 2,
-            pointRadius: 5,
-            pointHoverRadius: 7,
-            maxBarThickness: 32
+            pointRadius: 5.5,
+            pointHoverRadius: 7.5,
+            categoryPercentage: 0.62,
+            barPercentage: 0.72
           }]
         },
         options: {
@@ -2505,6 +2497,8 @@
               backgroundColor: "#18181b",
               padding: 10,
               cornerRadius: 8,
+              titleFont: { size: 13 },
+              bodyFont: { size: 13 },
               callbacks: {
                 label: (ctx) => ` Nota Média: ${Number(ctx.raw).toFixed(1)} / 5.0`
               }
@@ -2517,104 +2511,31 @@
               ticks: {
                 stepSize: 1,
                 backdropColor: "transparent",
-                color: "#71717a",
-                font: { size: 10, weight: "600" }
+                color: "#475569",
+                font: { size: 12, weight: "700" }
               },
-              grid: { color: "rgba(180, 148, 90, 0.22)" },
-              angleLines: { color: "rgba(180, 148, 90, 0.25)" },
+              grid: { color: "rgba(22, 163, 74, 0.22)" },
+              angleLines: { color: "rgba(22, 163, 74, 0.25)" },
               pointLabels: {
-                color: "#18181b",
-                font: { size: 11, weight: "700" }
+                color: "#0f172a",
+                font: { size: 13.5, weight: "700" }
               }
             }
           } : {
             x: {
               min: 0,
               max: 5,
-              ticks: { stepSize: 1, color: "#64748b" },
+              ticks: { stepSize: 1, color: "#475569", font: { size: 12, weight: "600" } },
               grid: { color: "#f1f5f9" }
             },
             y: {
-              ticks: { color: "#18181b", font: { size: 11, weight: "600" } },
+              ticks: { color: "#0f172a", font: { size: 13, weight: "700" }, padding: 8 },
               grid: { display: false }
             }
           }
         }
       });
 
-      // Gráfico de Evolução Mensal (Média Geral por Mês/Ano)
-      const canvasEvol = document.getElementById("graficoEvolucao");
-      if (canvasEvol) {
-        if (window.chartEvolucao) window.chartEvolucao.destroy();
-        const porMes = {};
-        regs.forEach(r => {
-          if (!r.data || r.data.length < 7) return;
-          const chaveMes = r.data.slice(0, 7); // YYYY-MM
-          const notasReg = PILARES_LISTA.map(p => obterNotaPilar(r, p.key));
-          const mediaReg = notasReg.reduce((a, b) => a + b, 0) / notasReg.length;
-          if (!porMes[chaveMes]) porMes[chaveMes] = { soma: 0, qtd: 0 };
-          porMes[chaveMes].soma += mediaReg;
-          porMes[chaveMes].qtd += 1;
-        });
-
-        const mesesOrdenados = Object.keys(porMes).sort();
-        const nomesMeses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-        const labelsMes = mesesOrdenados.map(ym => {
-          const [ano, mes] = ym.split("-");
-          return `${nomesMeses[Number(mes) - 1]}/${ano.slice(2)}`;
-        });
-        const valoresMes = mesesOrdenados.map(ym => Number((porMes[ym].soma / porMes[ym].qtd).toFixed(2)));
-
-        window.chartEvolucao = new Chart(canvasEvol, {
-          type: "line",
-          plugins: [pluginFundoBranco],
-          data: {
-            labels: labelsMes.length ? labelsMes : ["Sem histórico"],
-            datasets: [{
-              label: "Média Mensal",
-              data: valoresMes.length ? valoresMes : Array.of(0),
-              borderColor: "#16a34a",
-
-              backgroundColor: "rgba(22, 163, 74, 0.14)",
-              borderWidth: 2.5,
-              fill: true,
-              tension: 0.35,
-              pointBackgroundColor: "#b4945a",
-              pointBorderColor: "#ffffff",
-              pointBorderWidth: 2,
-              pointRadius: 5,
-              pointHoverRadius: 7
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: "#18181b",
-                padding: 8,
-                cornerRadius: 8,
-                callbacks: {
-                  label: (ctx) => ` Média no Mês: ${Number(ctx.raw).toFixed(1)} / 5.0`
-                }
-              }
-            },
-            scales: {
-              y: {
-                min: 0,
-                max: 5,
-                ticks: { stepSize: 1, color: "#64748b", font: { size: 10 } },
-                grid: { color: "#f1f5f9" }
-              },
-              x: {
-                ticks: { color: "#18181b", font: { size: 10, weight: "600" } },
-                grid: { display: false }
-              }
-            }
-          }
-        });
-      }
 
       const comNota = medias.filter(m => m.qtd > 0);
       if (!comNota.length) {
