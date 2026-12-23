@@ -2459,7 +2459,7 @@
         }
       };
 
-            window.tipoGraficoAtual = window.tipoGraficoAtual || "radar";
+      window.tipoGraficoAtual = window.tipoGraficoAtual || "radar";
       window.mudarTipoGrafico = function(novoTipo) {
         window.tipoGraficoAtual = novoTipo;
         const bRadar = document.getElementById("btn-tipo-radar");
@@ -2591,8 +2591,9 @@
             labels: labelsMes.length ? labelsMes : ["Sem histórico"],
             datasets: [{
               label: "Média Mensal",
-              data: valoresMes.length ? valoresMes :,
+              data: valoresMes.length ? valoresMes : Array.of(0),
               borderColor: "#16a34a",
+
               backgroundColor: "rgba(22, 163, 74, 0.14)",
               borderWidth: 2.5,
               fill: true,
