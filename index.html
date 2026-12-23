@@ -2473,18 +2473,6 @@
         atualizarDashboard();
       };
 
-      const pluginFundoBranco = {
-        id: "fundoBrancoPDF",
-        beforeDraw: (c) => {
-          const ctx = c.ctx;
-          ctx.save();
-          ctx.globalCompositeOperation = "destination-over";
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, c.width, c.height);
-          ctx.restore();
-        }
-      };
-
       if (chart) chart.destroy();
       const canvasEl = document.getElementById("graficoRadar");
       const isRadar = (window.tipoGraficoAtual === "radar");
