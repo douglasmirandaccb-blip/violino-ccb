@@ -2812,17 +2812,18 @@
             classificarNota(m),
             m.qtd && m.media < 4 ? SUGESTOES_TECNICAS[m.key] : (m.qtd ? "Manter rotina atual de estudos." : "-")
           ]),
-          styles: {
+                   styles: {
             font: "helvetica",
-            fontSize: 9.5,
+            fontSize: 8.5,
             textColor: "#000000",
-            cellPadding: { top: 2.8, right: 2.5, bottom: 2.8, left: 2.5 },
+            cellPadding: { top: 2.2, right: 1.8, bottom: 2.2, left: 1.8 },
             lineColor: "#cccccc",
             lineWidth: { bottom: 0.2 },
             overflow: "linebreak",
-            valign: "top"
+            valign: "middle"
           },
           headStyles: {
+            fontSize: 9,
             fontStyle: "bold",
             fillColor: "#f5f5f5",
             textColor: "#000000",
@@ -2830,11 +2831,12 @@
             lineWidth: { top: 0.5, bottom: 0.5 }
           },
           columnStyles: {
-            0: { halign: "left", cellWidth: 38 },
-            1: { halign: "center", cellWidth: 22 },
-            2: { halign: "center", cellWidth: 28 },
-            3: { halign: "justify", cellWidth: 94 }
+            0: { halign: "left", cellWidth: 36 },
+            1: { halign: "center", cellWidth: 20 },
+            2: { halign: "center", cellWidth: 26 },
+            3: { halign: "justify", cellWidth: 100 }
           }
+
         });
 
         yCursor = doc.lastAutoTable.finalY + 7;
@@ -3085,30 +3087,31 @@
               r.obs || "-"
             ];
           }),
-          styles: {
+                   styles: {
             font: "helvetica",
-            fontSize: 9.5,
+            fontSize: 8.5,
             textColor: "#000000",
-            cellPadding: { top: 3, right: 2, bottom: 3, left: 2 },
+            cellPadding: { top: 2.2, right: 1.5, bottom: 2.2, left: 1.5 },
             lineColor: "#cccccc",
             lineWidth: { bottom: 0.2 },
             overflow: "linebreak",
-            valign: "top"
+            valign: "middle"
           },
           headStyles: {
+            fontSize: 9,
             fontStyle: "bold",
             fillColor: "#f5f5f5",
             textColor: "#000000",
             lineColor: "#000000",
             lineWidth: { top: 0.5, bottom: 0.5 }
           },
-                  columnStyles: {
-            0: { halign: "center", cellWidth: 22 },
-            1: { halign: "left", cellWidth: 27 },
-            2: { halign: "center", cellWidth: 14 },
-            3: { halign: "left", cellWidth: 40 },
-            4: { halign: "center", cellWidth: 22 },
-            5: { halign: "justify", cellWidth: 57 }
+          columnStyles: {
+            0: { halign: "center", cellWidth: 20 },
+            1: { halign: "left", cellWidth: 26 },
+            2: { halign: "center", cellWidth: 12 },
+            3: { halign: "left", cellWidth: 44 },
+            4: { halign: "center", cellWidth: 20 },
+            5: { halign: "justify", cellWidth: 60 }
           }
 
         });
