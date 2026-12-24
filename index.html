@@ -568,11 +568,22 @@
             <button type="button" onclick="limparFiltrosRelatorio()" class="btn-mini" style="padding:6px 10px; background:#e2e8f0; color:#334155; font-weight:600;">Limpar</button>
           </div>
 
-          <div id="previa-historico"></div>
+                <div id="previa-historico"></div>
         </div>
 
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <h2>📄 Exportar Boletim do Aluno</h2>
+          <div class="export-buttons">
+            <button type="button" class="btn-export btn-pdf" onclick="exportarPDF()">📕 Baixar Relatório em PDF</button>
+            <button type="button" class="btn-export btn-excel" onclick="exportarExcel()">📗 Baixar Planilha Excel (.xlsx)</button>
+            <button type="button" class="btn-export" style="background:var(--primaria);" onclick="exportarBackup()">☁️ Salvar Backup Completo (.json)</button>
+            <button type="button" class="btn-export" style="background:#475569;" onclick="document.getElementById('input-restaurar').click()">📥 Restaurar Backup (.json)</button>
+            <input type="file" id="input-restaurar" accept=".json" style="display:none;" onchange="importarBackup(event)">
+          </div>
+        </div>
       </section>
-    </main>
+
+   </main>
 
     <nav class="bottom-nav">
       <button class="nav-item active" onclick="mudarAba('tab-licoes', this)"><span>🎼</span><small>Estudos</small></button>
