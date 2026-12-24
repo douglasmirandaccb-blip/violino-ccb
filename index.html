@@ -2813,31 +2813,51 @@
 
         const cons = (a.consideracoes || "").trim();
         if (cons) {
-          verificarQuebraPagina(16);
-          doc.setFont("helvetica", "bold");
-          doc.setFontSize(10.5);
-          doc.setTextColor(0, 0, 0);
-          doc.text("Considerações do Professor:", margemEsq, yCursor);
-          yCursor += 6;
+          const paragrafos = cons.split(/\n+/).filter(p => p.trim().length > 0);
+          const espacoLinha15 = 6.2; // Espaçamento entre linhas de 1,5 para fonte 10pt
 
           doc.setFont("helvetica", "normal");
           doc.setFontSize(10);
 
-          // Divide em parágrafos para justificar cada bloco respeitando quebras de linha e limite do rodapé
-          const paragrafos = cons.split(/\n+/).filter(p => p.trim().length > 0);
+          // Calcula a altura do título + o primeiro parágrafo juntos para não deixar o título órfão no fim da página
+          const linhasPrimeiroParag = paragrafos.length > 0
+            ? doc.splitTextToSize(paragrafos[0].trim(), larguraUtil)
+            : [];
+          const alturaMinimaComTitulo = 7 + (linhasPrimeiroParag.length * espacoLinha15) + 4;
+
+          if (yCursor + alturaMinimaComTitulo > limiteInferiorSeguro) {
+            doc.addPage();
+            yCursor = 24;
+          }
+
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(10.5);
+          doc.setTextColor(0, 0, 0);
+          doc.text("Considerações do Professor:", margemEsq, yCursor);
+          yCursor += 7;
+
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(10);
+
           paragrafos.forEach(parag => {
             const pLimpo = parag.trim();
             const linhasParag = doc.splitTextToSize(pLimpo, larguraUtil);
-            const alturaParag = linhasParag.length * 5.2 + 3;
-            verificarQuebraPagina(alturaParag);
+            const alturaParag = (linhasParag.length * espacoLinha15) + 3.5;
+
+            if (yCursor + alturaParag > limiteInferiorSeguro) {
+              doc.addPage();
+              yCursor = 24;
+            }
 
             doc.text(pLimpo, margemEsq, yCursor, {
               align: "justify",
-              maxWidth: larguraUtil
+              maxWidth: larguraUtil,
+              lineHeightFactor: 1.5
             });
             yCursor += alturaParag;
           });
         }
+
 
         aplicarCabecalhoRodapePDF(doc, "Relatório Técnico de Desempenho", logoBase64);
         baixarArquivoBlob(doc.output("blob"), "Relatorio_Tecnico_" + a.nome.split(" ")[0] + ".pdf");
